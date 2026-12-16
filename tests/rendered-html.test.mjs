@@ -84,6 +84,7 @@ const STYLE_PAGES = [
   ["nautilus", "Seiko Mod estilo Nautilus en Tijuana"],
   ["santos", "Seiko Mod estilo Santos en Tijuana"],
   ["daytona", "Seiko Mod estilo Daytona en Tijuana"],
+  ["day-date", "Seiko Mod estilo Day-Date en Tijuana"],
 ];
 
 test("renders the indexable style landing pages", async () => {
@@ -121,6 +122,33 @@ test("shared builder links expose the build image for link previews", async () =
 
   const invalid = await (await render("/daytona?arma=daytona.nope")).text();
   assert.match(invalid, /property="og:image" content="https:\/\/decantsleo\.online\/og\.jpg"/);
+});
+
+test("the Day-Date class (class id daydate, page /day-date) is wired through links and share metadata", async () => {
+  const build = "daydate.dd-07.dd-06.dd-03";
+  const shared = await (await render(`/day-date?arma=${build}`)).text();
+  assert.match(shared, new RegExp(`property="og:image" content="https://decantsleo\\.online/api/og\\?arma=${build}"`));
+  assert.match(shared, /<link rel="canonical" href="https:\/\/decantsleo\.online\/day-date"/);
+  assert.match(shared, /Seiko Mod Day-Date armado: oro amarillo, chocolate arábiga, president oro rosa/);
+
+  const invalid = await (await render("/day-date?arma=daydate.dd-99.dd-01.dd-01")).text();
+  assert.match(invalid, /property="og:image" content="https:\/\/decantsleo\.online\/og\.jpg"/);
+
+  const home = await (await render("/")).text();
+  assert.match(home, /<a href="\/day-date">Estilo Day-Date<\/a>/);
+  const daytona = await (await render("/daytona")).text();
+  assert.match(daytona, /<a href="\/day-date">Estilo Day-Date/);
+  const own = await (await render("/day-date")).text();
+  assert.doesNotMatch(own, /href="\/daydate"/);
+  assert.match(own, /href="\/daytona"/);
+  assert.match(own, /Day-Date/);
+
+  // every layer of every option exists in the builder asset folder
+  const dir = "../public/builder/leo/daydate/";
+  const files = ["shadowdial", ...["dd-05", "dd-07", "dd-08"].map((id) => `case-${id}`),
+    ...["01", "02", "03", "04", "05", "06", "07", "08"].map((n) => `dial-dd-${n}`),
+    ...["01", "02", "03", "07", "08"].map((n) => `strap-dd-${n}`)];
+  await Promise.all(files.map((name) => access(new URL(`${dir}${name}.webp`, import.meta.url))));
 });
 
 test("robots allows the share-image endpoint on the production host", async () => {

@@ -9,7 +9,7 @@ import { withSharedBuild } from "../lib/share-meta";
 
 export const STYLE_PAGES: Record<
   ClassId,
-  { slug: ClassId; h1: string; short: string; title: string; description: string; crumb: string; waMessage: string; intro: string }
+  { slug: string; h1: string; short: string; title: string; description: string; crumb: string; waMessage: string; intro: string }
 > = {
   gmt: {
     slug: "gmt",
@@ -53,6 +53,17 @@ export const STYLE_PAGES: Record<
     description:
       "Arma tu Seiko Mod estilo Daytona en Tijuana: caja con bisel, esfera y extensible. Movimiento NH35, armado a mano por Leo y entrega en persona.",
     waMessage: "Hola Decants Leo. Quiero armar un Seiko Mod estilo Daytona. ¿Me ayudan a elegir las piezas?",
+    intro: "En esta clase eliges caja con bisel, esfera y extensible.",
+  },
+  daydate: {
+    slug: "day-date",
+    h1: "Seiko Mod estilo Day-Date en Tijuana",
+    short: "Estilo Day-Date",
+    crumb: "Estilo Day-Date",
+    title: "Seiko Mod estilo Day-Date en Tijuana",
+    description:
+      "Arma tu Seiko Mod estilo Day-Date en Tijuana: caja con bisel acanalado, esfera y extensible President o Jubilee. Movimiento NH35, armado a mano por Leo.",
+    waMessage: "Hola Decants Leo. Quiero armar un Seiko Mod estilo Day-Date. ¿Me ayudan a elegir las piezas?",
     intro: "En esta clase eliges caja con bisel, esfera y extensible.",
   },
 };
@@ -209,7 +220,7 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
             {others.map((id, i) => (
               <span key={id}>
                 {i > 0 && " · "}
-                <a href={`/${id}`}>
+                <a href={`/${STYLE_PAGES[id].slug}`}>
                   {STYLE_PAGES[id].short} <ArrowUpRight />
                 </a>
               </span>

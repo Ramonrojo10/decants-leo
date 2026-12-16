@@ -1504,17 +1504,30 @@ p {
   }
 }
 
-@media (max-width: 560px) {
+/* El selector de clase tiene 5 segmentos: pasa a ancho completo antes de que la píldora desborde. */
+@media (max-width: 720px) {
   .builder-class {
     display: flex;
     width: 100%;
   }
   .builder-class button {
     flex: 1;
+    min-width: 0;
     padding: 0 4px;
     font-size: 13px;
     letter-spacing: 0.02em;
+    white-space: nowrap;
   }
+}
+
+@media (max-width: 400px) {
+  .builder-class button {
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+}
+
+@media (max-width: 560px) {
   .grid {
     grid-template-columns: 1fr;
   }
@@ -1549,7 +1562,7 @@ p {
   .builder-watch { transition: none; }
 }
 
-/* ── Páginas por estilo (/gmt, /nautilus, /santos, /daytona) ─────────────── */
+/* ── Páginas por estilo (/gmt, /nautilus, /santos, /daytona, /day-date) ─────────────── */
 
 .style-hero {
   display: grid;

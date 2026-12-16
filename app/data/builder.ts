@@ -1,6 +1,6 @@
 /**
- * Catálogo del armador de Seiko Mods: solo piezas propias de Leo, en cuatro clases
- * (GMT, Nautilus, Santos y Daytona). Dentro de cada clase todo es combinable.
+ * Catálogo del armador de Seiko Mods: solo piezas propias de Leo, en cinco clases
+ * (GMT, Nautilus, Santos, Daytona y Day-Date). Dentro de cada clase todo es combinable.
  *
  * Cada capa de public/builder/leo/<clase> es una pieza real con el fondo
  * quitado, en el mismo lienzo de 1000 x 2000 px (1000 px = 48 mm, centro de la
@@ -8,7 +8,7 @@
  * Se generan con scripts/builder/export_leo_parts.py.
  */
 
-export type ClassId = "gmt" | "nautilus" | "santos" | "daytona";
+export type ClassId = "gmt" | "nautilus" | "santos" | "daytona" | "daydate";
 export type StepId = "case" | "dial" | "bezel" | "bracelet" | "strap";
 
 export type PartOption = {
@@ -36,6 +36,7 @@ export const CLASSES: { id: ClassId; label: string; name: string }[] = [
   { id: "nautilus", label: "Nautilus", name: "Clase Nautilus" },
   { id: "santos", label: "Santos", name: "Clase Santos" },
   { id: "daytona", label: "Daytona", name: "Clase Daytona" },
+  { id: "daydate", label: "Day-Date", name: "Clase Day-Date" },
 ];
 
 const opt = (cls: ClassId, id: string, name: string): PartOption => ({
@@ -110,6 +111,9 @@ export const STEPS: Record<ClassId, Step[]> = {
         ["naut-03", "Acero"],
         ["naut-08", "Oro rosa"],
         ["naut-05", "Negro PVD"],
+        ["naut-20", "Oro rosa · piedras azules"],
+        ["naut-21", "Oro rosa · piedras fucsia"],
+        ["naut-24", "Acero · piedras azules"],
       ]),
     },
     {
@@ -247,6 +251,45 @@ export const STEPS: Record<ClassId, Step[]> = {
       ]),
     },
   ],
+  daydate: [
+    {
+      id: "case",
+      label: "Caja y bisel",
+      question: "¿Con qué caja y bisel empezamos?",
+      options: list("daydate", [
+        ["dd-05", "Acero"],
+        ["dd-07", "Oro amarillo"],
+        ["dd-08", "Oro rosa"],
+      ]),
+    },
+    {
+      id: "dial",
+      label: "Esfera",
+      question: "¿Qué esfera?",
+      options: list("daydate", [
+        ["dd-01", "Azul rey"],
+        ["dd-02", "Negra"],
+        ["dd-03", "Chocolate"],
+        ["dd-04", "Azul cielo arábiga"],
+        ["dd-05", "Gris arábiga"],
+        ["dd-06", "Chocolate arábiga"],
+        ["dd-07", "Blanca arábiga oro"],
+        ["dd-08", "Blanca arábiga oro rosa"],
+      ]),
+    },
+    {
+      id: "strap",
+      label: "Extensible",
+      question: "¿Y el extensible?",
+      options: list("daydate", [
+        ["dd-01", "President acero"],
+        ["dd-03", "President oro rosa"],
+        ["dd-02", "Jubilee acero"],
+        ["dd-07", "Jubilee oro amarillo"],
+        ["dd-08", "Jubilee oro rosa"],
+      ]),
+    },
+  ],
 };
 
 export const DEFAULT_PARTS: Record<ClassId, Build["parts"]> = {
@@ -254,6 +297,7 @@ export const DEFAULT_PARTS: Record<ClassId, Build["parts"]> = {
   nautilus: { case: "naut-03", dial: "naut-02", strap: "naut-03" },
   santos: { case: "santos-08", dial: "santos-08", strap: "santos-08" },
   daytona: { case: "dt-02", dial: "dt-02", strap: "dt-02" },
+  daydate: { case: "dd-05", dial: "dd-01", strap: "dd-01" },
 };
 
 export const defaultBuild = (cls: ClassId): Build => ({ cls, parts: { ...DEFAULT_PARTS[cls] } });
@@ -269,7 +313,7 @@ export function encodeBuild(build: Build) {
 export function decodeBuild(value: string | null): Build | null {
   if (!value) return null;
   const [cls, ...ids] = value.split(".");
-  if (cls !== "gmt" && cls !== "nautilus" && cls !== "santos" && cls !== "daytona") return null;
+  if (cls !== "gmt" && cls !== "nautilus" && cls !== "santos" && cls !== "daytona" && cls !== "daydate") return null;
   const steps = STEPS[cls];
   if (ids.length !== steps.length) return null;
   const parts: Build["parts"] = {};
