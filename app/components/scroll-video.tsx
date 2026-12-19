@@ -8,14 +8,14 @@ import { ArrowDown, WhatsApp } from "./icons";
  * Video de portada controlado por el scroll.
  *
  * El video (generado en Higgsfield) se convierte a una secuencia de cuadros
- * con `scripts/video-to-frames.sh`, que escribe /public/hero/frames/NNNN.jpg y
- * /public/hero/manifest.json ({ "frames": N, "width": W, "height": H }).
+ * con `scripts/video-to-frames.sh`, que escribe /public/hero/frames/NNNN.<ext> y
+ * /public/hero/manifest.json ({ "frames": N, "width": W, "height": H, "ext": "webp" }).
  * Mientras no exista el manifest, la portada muestra solo el texto.
  */
 
-type Manifest = { frames: number; width: number; height: number };
+type Manifest = { frames: number; width: number; height: number; ext?: string };
 
-const frameSrc = (index: number) => `/hero/frames/${String(index + 1).padStart(4, "0")}.jpg`;
+const frameSrc = (index: number, ext = "jpg") => `/hero/frames/${String(index + 1).padStart(4, "0")}.${ext}`;
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
 export function ScrollVideo() {
@@ -41,63 +41,110 @@ export function ScrollVideo() {
     const section = sectionRef.current;
     const canvas = canvasRef.current;
     if (!section || !canvas || !manifest) return;
-    const context = canvas.getContext("2d");
+    const context = canvas.getContext("2d", { alpha: false });
     if (!context) return;
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = "high";
 
     canvas.width = manifest.width;
     canvas.height = manifest.height;
 
     const images: HTMLImageElement[] = [];
-    let current = -1;
-    let frame = 0;
-    let lastPhase = "";
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let lastPosition = -1;
+    let lastPhase = "";
+    let target = 0; // progreso que marca el scroll
+    let eased = 0; // progreso suavizado que persigue al target
+    let raf = 0;
+    let lastGlint = -1;
 
-    const draw = (index: number) => {
-      // fall back to the nearest frame that has already loaded
+    const ready = (i: number) => {
+      const image = images[i];
+      return image && image.complete && image.naturalWidth ? image : null;
+    };
+    // cuadro cargado más cercano hacia atrás
+    const nearest = (index: number) => {
       for (let i = index; i >= 0; i--) {
-        const image = images[i];
-        if (image?.complete && image.naturalWidth) {
-          context.drawImage(image, 0, 0, canvas.width, canvas.height);
-          return;
-        }
+        const image = ready(i);
+        if (image) return image;
+      }
+      return null;
+    };
+
+    const draw = (position: number) => {
+      const base = Math.floor(position);
+      const fraction = position - base;
+      const first = ready(base);
+      const second = fraction > 0.001 ? ready(Math.min(base + 1, manifest.frames - 1)) : null;
+      if (first && second) {
+        context.globalAlpha = 1;
+        context.drawImage(first, 0, 0, canvas.width, canvas.height);
+        context.globalAlpha = fraction;
+        context.drawImage(second, 0, 0, canvas.width, canvas.height);
+        context.globalAlpha = 1;
+        return;
+      }
+      const fallback = first ?? nearest(Math.round(position));
+      if (fallback) {
+        context.globalAlpha = 1;
+        context.drawImage(fallback, 0, 0, canvas.width, canvas.height);
       }
     };
 
-    const update = () => {
-      frame = 0;
+    const readTarget = () => {
       const rect = section.getBoundingClientRect();
       const distance = rect.height - window.innerHeight;
-      const progress = reduce.matches ? 1 : distance > 0 ? clamp(-rect.top / distance) : 1;
-      const index = Math.round(progress * (manifest.frames - 1));
-      if (index !== current) {
-        current = index;
-        draw(index);
+      target = reduce.matches ? 1 : distance > 0 ? clamp(-rect.top / distance) : 1;
+    };
+
+    const render = () => {
+      const position = eased * (manifest.frames - 1);
+      if (position !== lastPosition) {
+        lastPosition = position;
+        draw(position);
       }
-      const next = progress < 0.06 ? "intro" : progress < 0.94 ? "play" : "done";
+      const glint = (eased * 2) % 1;
+      if (Math.abs(glint - lastGlint) > 0.002) {
+        lastGlint = glint;
+        section.style.setProperty("--glint", glint.toFixed(3));
+        section.style.setProperty("--glint-peak", Math.sin(glint * Math.PI).toFixed(3));
+      }
+      const next = eased < 0.06 ? "intro" : eased < 0.94 ? "play" : "done";
       if (next !== lastPhase) {
         lastPhase = next;
         setPhase(next);
       }
     };
+
+    const tick = () => {
+      raf = 0;
+      readTarget();
+      if (reduce.matches) {
+        eased = target;
+      } else {
+        const diff = target - eased;
+        eased = Math.abs(diff) < 0.0005 ? target : eased + diff * 0.18;
+      }
+      render();
+      if (eased !== target) raf = requestAnimationFrame(tick);
+    };
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+      if (!raf) raf = requestAnimationFrame(tick);
     };
 
-    // Progressive loading: first (and last) frame now, the rest in small
-    // batches when the browser is idle or the user starts scrolling.
+    // Carga progresiva: primer cuadro ya, el resto en lotes de 8.
     const load = (i: number) => {
       if (images[i]) return;
       const image = new Image();
       image.decoding = "async";
       image.onload = () => {
-        current = -1;
+        lastPosition = -1;
         schedule();
       };
-      image.src = frameSrc(i);
+      image.src = frameSrc(i, manifest.ext);
       images[i] = image;
     };
-    // Order: coarse stride first so scrubbing has nearby frames early, then fill gaps.
+    // Orden: zancada gruesa primero para que haya cuadros cercanos pronto, luego se rellenan huecos.
     const order: number[] = [];
     const seen = new Set<number>();
     for (const stride of [16, 8, 4, 2, 1]) {
@@ -121,14 +168,19 @@ export function ScrollVideo() {
     };
     const pump = () => {
       if (stopped) return;
-      for (let n = 0; n < 6 && cursor < order.length; n++) load(order[cursor++]);
+      for (let n = 0; n < 8 && cursor < order.length; n++) load(order[cursor++]);
       if (cursor < order.length) idle(pump);
     };
+    let started = false;
     const kick = () => {
+      if (started) return;
+      started = true;
       window.removeEventListener("scroll", kick);
+      window.removeEventListener("touchstart", kick);
       pump();
     };
-    window.addEventListener("scroll", kick, { passive: true, once: true });
+    window.addEventListener("scroll", kick, { passive: true });
+    window.addEventListener("touchstart", kick, { passive: true });
     idle(pump);
 
     schedule();
@@ -138,7 +190,8 @@ export function ScrollVideo() {
       stopped = true;
       clearTimeout(timer);
       window.removeEventListener("scroll", kick);
-      cancelAnimationFrame(frame);
+      window.removeEventListener("touchstart", kick);
+      cancelAnimationFrame(raf);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
@@ -153,6 +206,7 @@ export function ScrollVideo() {
     >
       <div className="scroll-video-stage">
         {manifest && <canvas ref={canvasRef} className="scroll-video-canvas" aria-hidden="true" />}
+        <div className="scroll-video-glint" aria-hidden="true" />
         <div className="scroll-video-shade" aria-hidden="true" />
 
         <div className="hero-copy hero-copy--intro">

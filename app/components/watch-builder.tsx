@@ -100,6 +100,25 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
     };
   }, []);
 
+  // En móvil, al cambiar de paso o de clase el panel cambia de alto: se recoloca
+  // justo debajo del escenario fijo para que la página no salte.
+  const mounted = useRef(false);
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    if (!window.matchMedia("(max-width: 900px)").matches) return;
+    const panel = document.querySelector<HTMLElement>(".builder-panel");
+    const stage = stageRef.current;
+    if (!panel || !stage) return;
+    const line = 76 + stage.offsetHeight + 8;
+    const top = panel.getBoundingClientRect().top;
+    if (top >= line && top <= window.innerHeight * 0.6) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: top + window.scrollY - line, behavior: reduce ? "auto" : "smooth" });
+  }, [active, build.cls]);
+
   const steps = STEPS[build.cls];
   const SUMMARY = steps.length;
   const className = CLASSES.find((c) => c.id === build.cls)!.name;

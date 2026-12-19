@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { coverOf, products, type Category } from "../data/products";
 import { Check, Heart, Plus } from "./icons";
 import { useStore } from "./store";
@@ -11,6 +11,18 @@ const filters: Array<"Todo" | Category> = ["Todo", "Seiko Mods", "Relojes", "Acc
 
 export function Catalog() {
   const [filter, setFilter] = useState<(typeof filters)[number]>("Todo");
+  const barRef = useRef<HTMLDivElement>(null);
+
+  // En móvil, al filtrar el grid se encoge: se deja la barra justo bajo el header para que no salte.
+  const pick = (item: (typeof filters)[number]) => {
+    setFilter(item);
+    const bar = barRef.current;
+    if (!bar || !window.matchMedia("(max-width: 900px)").matches) return;
+    const top = bar.getBoundingClientRect().top;
+    if (top >= 76) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: top + window.scrollY - 76, behavior: reduce ? "auto" : "smooth" });
+  };
   const { favorites, inquiry, toggleFavorite, toggleInquiry, openDetail } = useStore();
   const visible = filter === "Todo" ? products : products.filter((p) => p.category === filter);
 
@@ -24,14 +36,14 @@ export function Catalog() {
         </p>
       </div>
 
-      <div className="stock-bar">
+      <div className="stock-bar" ref={barRef}>
         <div className="filters" role="group" aria-label="Filtrar por categoría">
           {filters.map((item) => (
             <button
               key={item}
               className={filter === item ? "is-active" : ""}
               aria-pressed={filter === item}
-              onClick={() => setFilter(item)}
+              onClick={() => pick(item)}
             >
               {item}
             </button>

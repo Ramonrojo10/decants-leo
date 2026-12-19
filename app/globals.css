@@ -349,6 +349,43 @@ p {
   object-fit: cover;
 }
 
+.scroll-video-glint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 45%);
+}
+
+.scroll-video-glint::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: linear-gradient(
+      105deg,
+      transparent 41%,
+      rgba(255, 255, 255, 0) 41%,
+      rgba(255, 245, 230, 0.22) 50%,
+      rgba(255, 255, 255, 0) 59%,
+      transparent 59%
+    )
+    no-repeat 0 0 / 250% 100%;
+  background-position-x: calc(120% - 140% * var(--glint, 0));
+  will-change: background-position;
+}
+
+.scroll-video[data-phase="play"] .scroll-video-glint::before {
+  opacity: var(--glint-peak, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-video-glint::before {
+    display: none;
+  }
+}
+
 .scroll-video-shade {
   position: absolute;
   inset: 0;
@@ -468,9 +505,11 @@ p {
   color: var(--muted);
   transition: all 0.25s var(--ease);
 }
-.filters button:hover {
-  color: var(--paper);
-  border-color: var(--line-strong);
+@media (hover: hover) {
+  .filters button:hover {
+    color: var(--paper);
+    border-color: var(--line-strong);
+  }
 }
 .filters button.is-active {
   background: var(--paper);
@@ -512,9 +551,11 @@ p {
   filter: saturate(0.92);
 }
 
-.card-media:hover img {
-  transform: scale(1.04);
-  filter: saturate(1.05);
+@media (hover: hover) {
+  .card-media:hover img {
+    transform: scale(1.04);
+    filter: saturate(1.05);
+  }
 }
 
 .card-view {
@@ -530,7 +571,12 @@ p {
   transform: translateY(6px);
   transition: all 0.35s var(--ease);
 }
-.card-media:hover .card-view,
+@media (hover: hover) {
+  .card-media:hover .card-view {
+    opacity: 1;
+    transform: none;
+  }
+}
 .card-media:focus-visible .card-view {
   opacity: 1;
   transform: none;
@@ -638,8 +684,10 @@ p {
   color: var(--muted);
   transition: all 0.25s var(--ease);
 }
-.builder-class button:hover {
-  color: var(--paper);
+@media (hover: hover) {
+  .builder-class button:hover {
+    color: var(--paper);
+  }
 }
 .builder-class button.is-active {
   background: var(--paper);
@@ -751,9 +799,11 @@ p {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
-.builder-steps button:hover {
-  color: var(--paper);
-  border-color: var(--line-strong);
+@media (hover: hover) {
+  .builder-steps button:hover {
+    color: var(--paper);
+    border-color: var(--line-strong);
+  }
 }
 .builder-steps button.is-done {
   color: #c9c7c1;
@@ -799,9 +849,11 @@ p {
   text-align: left;
   transition: border-color 0.25s var(--ease), background 0.25s var(--ease), opacity 0.25s;
 }
-.option:hover:not(:disabled) {
-  border-color: var(--line-strong);
-  background: rgba(242, 240, 235, 0.03);
+@media (hover: hover) {
+  .option:hover:not(:disabled) {
+    border-color: var(--line-strong);
+    background: rgba(242, 240, 235, 0.03);
+  }
 }
 .option.is-selected {
   border-color: var(--paper);
@@ -920,6 +972,53 @@ p {
   .builder-family {
     display: none;
   }
+  /* El escenario no tiene controles en móvil: no debe tragarse toques. */
+  .builder-stage {
+    pointer-events: none;
+    contain: layout paint;
+  }
+  .builder-options {
+    min-height: 60svh;
+  }
+}
+
+/* Táctil / móvil: sin 3D ni máscara (se recomponen en cada cuadro del scroll). */
+@media (hover: none), (max-width: 900px) {
+  .builder-scene {
+    perspective: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .builder-scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(var(--ink) 0%, rgba(5, 5, 5, 0) 7%, rgba(5, 5, 5, 0) 93%, var(--ink) 100%);
+  }
+  .builder-watch {
+    transform: none;
+    transform-style: flat;
+  }
+  .builder-layer {
+    transform: none;
+  }
+}
+
+/* Táctil: sin blur sobre el canvas que se redibuja con el scroll. */
+@media (hover: none) {
+  .site-header.is-solid {
+    background: rgba(5, 5, 5, 0.96);
+    backdrop-filter: none;
+  }
+  .card-view {
+    backdrop-filter: none;
+  }
+}
+
+button,
+a {
+  touch-action: manipulation;
 }
 
 @media (max-width: 480px) {
@@ -1044,8 +1143,10 @@ p {
   object-fit: cover;
   transition: transform 1s var(--ease);
 }
-.extra-feature:hover img {
-  transform: scale(1.04);
+@media (hover: hover) {
+  .extra-feature:hover img {
+    transform: scale(1.04);
+  }
 }
 
 .extra-feature::after {
