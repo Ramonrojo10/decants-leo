@@ -1,9 +1,15 @@
+/** Categorías sugeridas; la categoría de un producto puede ser cualquier texto. */
 export type Category = "Seiko Mods" | "Relojes" | "Accesorios";
+export const SUGGESTED_CATEGORIES: Category[] = ["Seiko Mods", "Relojes", "Accesorios"];
+
+export type ProductStatus = "disponible" | "apartado" | "vendido";
+
+export type ExtraPhoto = { src: string; alt?: string; caption?: string; position?: string };
 
 export type Product = {
   id: string;
   name: string;
-  category: Category;
+  category: string;
   label: string;
   immediate: boolean;
   /** Foto real tomada con teléfono (siempre se muestra en la galería). */
@@ -11,6 +17,17 @@ export type Product = {
   position: string;
   note: string;
   reference: string;
+  /** Campos opcionales que maneja el catálogo en vivo (conector de Claude). */
+  price?: string;
+  description?: string;
+  status?: ProductStatus;
+  /** Borrado suave: no se muestra en la tienda. */
+  hidden?: boolean;
+  featured?: boolean;
+  order?: number;
+  /** Fotos extra subidas por Leo (después de la foto principal). */
+  photos?: ExtraPhoto[];
+  updatedAt?: string;
 };
 
 export type GalleryImage = {
@@ -54,20 +71,37 @@ export function galleryOf(product: Product): GalleryImage[] {
       caption: "Render · otro ángulo",
       position: "50% 50%",
     });
-  images.push({
-    src: product.image,
-    alt: `${product.name}, foto real del inventario`,
-    kind: "photo",
-    caption: "Foto real",
-    position: product.position,
-  });
+  if (product.image)
+    images.push({
+      src: product.image,
+      alt: `${product.name}, foto real del inventario`,
+      kind: "photo",
+      caption: "Foto real",
+      position: product.position,
+    });
+  for (const photo of product.photos ?? [])
+    images.push({
+      src: photo.src,
+      alt: photo.alt || `${product.name}, foto real`,
+      kind: "photo",
+      caption: photo.caption || "Foto real",
+      position: photo.position || "50% 50%",
+    });
   return images;
 }
 
 export function coverOf(product: Product) {
-  return galleryOf(product)[0];
+  return galleryOf(product)[0] ?? { src: "", alt: product.name, kind: "photo" as const, caption: "", position: "50% 50%" };
 }
 
+/** Filtros del catálogo: solo las categorías presentes, las sugeridas primero. */
+export function categoriesOf(items: Product[]): string[] {
+  const present = [...new Set(items.map((p) => p.category))];
+  const known = SUGGESTED_CATEGORIES.filter((c) => present.includes(c));
+  return [...known, ...present.filter((c) => !known.includes(c as Category))];
+}
+
+/** Semilla: el catálogo en vivo arranca de aquí si todavía no existe catalog.json. */
 export const products: Product[] = [
   {
     id: "santos-dumont",

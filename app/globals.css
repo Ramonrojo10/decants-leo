@@ -1739,3 +1739,37 @@ a {
 .style-others {
   font-size: 14px;
 }
+
+/* ── Precio y estado de piezas (catálogo en vivo) ──────────────── */
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.card-price {
+  color: var(--paper);
+}
+.badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.badge--apartado {
+  color: var(--paper);
+}
+.badge--vendido {
+  color: var(--red-soft);
+  border-color: rgba(224, 72, 72, 0.4);
+}
+.sheet-body > .badge {
+  margin: 4px 0 8px;
+}

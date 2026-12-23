@@ -10,7 +10,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { coverOf, galleryOf, products, type Product } from "../data/products";
+import { coverOf, galleryOf, type Product } from "../data/products";
 import { GENERAL_MESSAGE, whatsappLink } from "../lib/site";
 import { ArrowUpRight, Close, WhatsApp } from "./icons";
 
@@ -22,6 +22,7 @@ type StoreState = {
   openDetail: (product: Product) => void;
   openDrawer: () => void;
   inquiryLink: string;
+  products: Product[];
 };
 
 const StoreContext = createContext<StoreState | null>(null);
@@ -98,7 +99,7 @@ function usePersistentList(key: string) {
   return [list, toggle] as const;
 }
 
-export function StoreProvider({ children }: { children: React.ReactNode }) {
+export function StoreProvider({ children, products = [] }: { children: React.ReactNode; products?: Product[] }) {
   const [favorites, toggleFavorite] = usePersistentList("dl-favorites");
   const [inquiry, toggleInquiry] = usePersistentList("dl-inquiry");
   const [detail, setDetail] = useState<Product | null>(null);
@@ -143,8 +144,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setDrawerOpen(true);
       },
       inquiryLink,
+      products,
     }),
-    [favorites, inquiry, toggleFavorite, toggleInquiry, inquiryLink],
+    [favorites, inquiry, toggleFavorite, toggleInquiry, inquiryLink, products],
   );
 
   return (
@@ -172,10 +174,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
               <p className="sheet-category">{detail.category}</p>
               <h2>{detail.name}</h2>
               <p className={`status ${detail.immediate ? "status--live" : ""}`}>{detail.label}</p>
-              <p className="sheet-note">{detail.note}</p>
+              {detail.status && detail.status !== "disponible" && (
+                <p className={`badge badge--${detail.status}`}>{detail.status === "apartado" ? "Apartado" : "Vendido"}</p>
+              )}
+              {detail.note && <p className="sheet-note">{detail.note}</p>}
+              {detail.description && <p className="sheet-note">{detail.description}</p>}
               <dl className="spec-table">
-                <div><dt>Referencia</dt><dd>{detail.reference}</dd></div>
-                <div><dt>Precio</dt><dd>Por mensaje</dd></div>
+                {detail.reference && <div><dt>Referencia</dt><dd>{detail.reference}</dd></div>}
+                <div><dt>Precio</dt><dd>{detail.price || "Por mensaje"}</dd></div>
                 <div><dt>Entrega</dt><dd>Se confirma al solicitar</dd></div>
               </dl>
               <div className="sheet-actions">

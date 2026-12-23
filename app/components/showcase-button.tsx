@@ -2,12 +2,12 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { coverOf, products } from "../data/products";
+import { coverOf } from "../data/products";
 import { ArrowUpRight } from "./icons";
 import { useStore } from "./store";
 
 export function ShowcaseButton({ productId }: { productId: string }) {
-  const { openDetail } = useStore();
+  const { openDetail, products } = useStore();
   const product = products.find((item) => item.id === productId);
   if (!product) return null;
   const cover = coverOf(product);

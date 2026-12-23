@@ -162,3 +162,59 @@ test("robots allows the share-image endpoint on the production host", async () =
   assert.ok(body.indexOf("Allow: /api/og") !== -1);
   assert.ok(body.indexOf("Allow: /api/og") < body.indexOf("Disallow: /api/"));
 });
+
+async function post(path, body, headers = {}) {
+  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
+  const { default: worker } = await import(workerUrl.href);
+  return worker.fetch(
+    new Request(`http://localhost${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", ...headers },
+      body: JSON.stringify(body),
+    }),
+    { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} },
+  );
+}
+
+test("the Claude connector rejects wrong keys with 404 and serves the catalog tools to the right key", async () => {
+  const { createHash } = await import("node:crypto");
+  process.env.LEO_KEY_SHA256 = createHash("sha256").update("clave-de-prueba").digest("hex");
+  try {
+    const wrong = await post("/api/mcp/otra-clave", { jsonrpc: "2.0", id: 1, method: "tools/list" });
+    assert.equal(wrong.status, 404);
+
+    const init = await post("/api/mcp/clave-de-prueba", {
+      jsonrpc: "2.0", id: 1, method: "initialize",
+      params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } },
+    });
+    assert.equal(init.status, 200);
+    const initBody = await init.json();
+    assert.equal(initBody.result.serverInfo.name, "Decants Leo · Catálogo");
+    assert.equal(initBody.result.protocolVersion, "2025-06-18");
+
+    const list = await (await post("/api/mcp/clave-de-prueba", { jsonrpc: "2.0", id: 2, method: "tools/list" })).json();
+    const names = list.result.tools.map((t) => t.name);
+    for (const name of ["ver_catalogo", "ver_producto", "agregar_producto", "editar_producto", "quitar_producto", "restaurar_producto",
+      "agregar_foto_por_url", "crear_link_de_fotos", "quitar_foto", "ordenar_catalogo", "ver_historial", "deshacer"])
+      assert.ok(names.includes(name), name);
+
+    const notify = await post("/api/mcp/clave-de-prueba", { jsonrpc: "2.0", method: "notifications/initialized" });
+    assert.equal(notify.status, 202);
+  } finally {
+    delete process.env.LEO_KEY_SHA256;
+  }
+});
+
+test("catalog images only serve strictly validated names and the upload page is noindex", async () => {
+  const bad = await render("/catalogo-img/..%2Fcatalog.json");
+  assert.equal(bad.status, 404);
+  const missing = await render("/catalogo-img/no-existe.jpg");
+  assert.equal(missing.status, 404);
+  const page = await (await render(`/subir-fotos/${"0".repeat(40)}`)).text();
+  assert.match(page, /noindex/);
+  assert.match(page, /venció/);
+  const robots = await (await render("/robots.txt")).text();
+  assert.match(robots, /Disallow: \/api\/mcp/);
+  assert.match(robots, /Disallow: \/subir-fotos/);
+});

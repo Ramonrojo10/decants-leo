@@ -3,18 +3,17 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useRef, useState } from "react";
-import { coverOf, products, type Category } from "../data/products";
+import { categoriesOf, coverOf, type Product } from "../data/products";
 import { Check, Heart, Plus } from "./icons";
 import { useStore } from "./store";
 
-const filters: Array<"Todo" | Category> = ["Todo", "Seiko Mods", "Relojes", "Accesorios"];
-
-export function Catalog() {
-  const [filter, setFilter] = useState<(typeof filters)[number]>("Todo");
+export function Catalog({ products }: { products: Product[] }) {
+  const filters = ["Todo", ...categoriesOf(products)];
+  const [filter, setFilter] = useState("Todo");
   const barRef = useRef<HTMLDivElement>(null);
 
   // En móvil, al filtrar el grid se encoge: se deja la barra justo bajo el header para que no salte.
-  const pick = (item: (typeof filters)[number]) => {
+  const pick = (item: string) => {
     setFilter(item);
     const bar = barRef.current;
     if (!bar || !window.matchMedia("(max-width: 900px)").matches) return;
@@ -24,7 +23,7 @@ export function Catalog() {
     window.scrollTo({ top: top + window.scrollY - 76, behavior: reduce ? "auto" : "smooth" });
   };
   const { favorites, inquiry, toggleFavorite, toggleInquiry, openDetail } = useStore();
-  const visible = filter === "Todo" ? products : products.filter((p) => p.category === filter);
+  const visible = filter === "Todo" || !filters.includes(filter) ? products : products.filter((p) => p.category === filter);
 
   return (
     <section className="stock" id="stock">
@@ -75,6 +74,14 @@ export function Catalog() {
                 <div>
                   <h3>{product.name}</h3>
                   <p className={`status ${product.immediate ? "status--live" : ""}`}>{product.label}</p>
+                  {(product.price || (product.status && product.status !== "disponible")) && (
+                    <p className="card-meta">
+                      {product.price && <span className="card-price">{product.price}</span>}
+                      {product.status && product.status !== "disponible" && (
+                        <span className={`badge badge--${product.status}`}>{product.status === "apartado" ? "Apartado" : "Vendido"}</span>
+                      )}
+                    </p>
+                  )}
                 </div>
                 <div className="card-actions">
                   <button
