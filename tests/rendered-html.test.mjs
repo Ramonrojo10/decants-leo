@@ -240,3 +240,46 @@ test("the word Seiko never shows in page content, only in head metadata", async 
     assert.match(body, /no son originales de las marcas/i, path);
   }
 });
+
+test("accessories stay hidden on the storefront", async () => {
+  const html = await (await render("/")).text();
+  assert.doesNotMatch(html, /id="accesorios"|href="#accesorios"|Tarjeteros/);
+});
+
+test("the visit counter stores only totals and is readable just through the connector", async () => {
+  const { mkdtemp, readFile: read, readdir, rm } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { createHash } = await import("node:crypto");
+  const dir = await mkdtemp(`${tmpdir()}/visitas-`);
+  process.env.CATALOG_DIR = dir;
+  process.env.LEO_KEY_SHA256 = createHash("sha256").update("clave-de-prueba").digest("hex");
+  const phone = { "user-agent": "Mozilla/5.0 (iPhone) Mobile Safari", "x-forwarded-for": "203.0.113.9" };
+  try {
+    const hit = (body, headers = phone) => post("/api/visita", body, headers);
+    assert.equal((await hit({ event: "pagina", page: "/", source: "instagram" })).status, 204);
+    assert.equal((await hit({ event: "pagina", page: "/gmt", source: "directo" })).status, 204);
+    assert.equal((await hit({ event: "producto", page: "/", product: "santos-dumont" })).status, 204);
+    assert.equal((await hit({ event: "whatsapp", page: "/" })).status, 204);
+    assert.equal((await hit({ event: "producto", page: "/", product: "no-existe" })).status, 400);
+    assert.equal((await hit({ event: "otra", page: "/" })).status, 400);
+    assert.equal((await hit({ event: "pagina", page: "/" }, { ...phone, "sec-fetch-site": "cross-site" })).status, 403);
+    await hit({ event: "pagina", page: "/" }, { ...phone, "user-agent": "Googlebot/2.1" });
+
+    const [file] = await readdir(`${dir}/visits`);
+    const raw = await read(`${dir}/visits/${file}`, "utf8");
+    assert.doesNotMatch(raw, /203\.0\.113\.9|iPhone/);
+
+    const call = await post("/api/mcp/clave-de-prueba", { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "ver_visitas", arguments: { dias: 7 } } });
+    const { result } = (await call.json()).result.structuredContent;
+    assert.equal(result.visitors, 1);
+    assert.equal(result.events.pagina, 2);
+    assert.equal(result.events.whatsapp, 1);
+    assert.deepEqual(result.sources, { instagram: 1 });
+    assert.deepEqual(result.products, { "santos-dumont": 1 });
+    assert.doesNotMatch(JSON.stringify(result), /salt|seen/);
+  } finally {
+    delete process.env.CATALOG_DIR;
+    delete process.env.LEO_KEY_SHA256;
+    await rm(dir, { recursive: true, force: true });
+  }
+});

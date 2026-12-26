@@ -19,6 +19,7 @@ import {
   type StepId,
 } from "../data/builder";
 import { whatsappLink } from "../lib/site";
+import { track } from "../lib/track";
 import { ArrowUpRight, Check, WhatsApp } from "./icons";
 
 type RenderState =
@@ -121,15 +122,30 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
 
   const steps = STEPS[build.cls];
   const SUMMARY = steps.length;
+
+  // Contador: una vez por visita, si empezaron a armar y si llegaron al resumen.
+  const counted = useRef({ start: false, summary: false });
+  const countStart = () => {
+    if (counted.current.start) return;
+    counted.current.start = true;
+    track("armador");
+  };
+  useEffect(() => {
+    if (active !== SUMMARY || counted.current.summary) return;
+    counted.current.summary = true;
+    track("armador_resumen");
+  }, [active, SUMMARY]);
   const className = CLASSES.find((c) => c.id === build.cls)!.name;
 
   const choose = (step: StepId, id: string) => {
+    countStart();
     setBuild((current) => ({ ...current, parts: { ...current.parts, [step]: id } }));
     setLastChanged(step);
   };
 
   const chooseClass = (cls: ClassId) => {
     if (cls === build.cls) return;
+    countStart();
     setBuild(defaultBuild(cls));
     setActive(0);
     setLastChanged(null);
@@ -310,7 +326,10 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
                 <button className="btn btn--line" onClick={() => setActive(Math.max(0, active - 1))} disabled={active === 0}>
                   Anterior
                 </button>
-                <button className="btn btn--solid" onClick={() => setActive(active + 1)}>
+                <button className="btn btn--solid" onClick={() => {
+                    countStart();
+                    setActive(active + 1);
+                  }}>
                   {active === SUMMARY - 1 ? "Ver resumen" : "Siguiente"}
                 </button>
               </div>

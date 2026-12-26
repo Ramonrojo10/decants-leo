@@ -8,7 +8,6 @@ const links = [
   { href: "#stock", label: "Stock" },
   { href: "#arma", label: "Arma el tuyo" },
   { href: "#mods", label: "Mods" },
-  { href: "#accesorios", label: "Accesorios" },
   { href: "#contacto", label: "Contacto" },
 ];
 

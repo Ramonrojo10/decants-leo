@@ -5,9 +5,9 @@ import { Catalog } from "./components/catalog";
 import { WatchBuilder } from "./components/watch-builder";
 import { Header } from "./components/header";
 import { ArrowUpRight, Instagram, WhatsApp } from "./components/icons";
-import { ShowcaseButton } from "./components/showcase-button";
 import { SiteFooter } from "./components/site-footer";
 import { StoreProvider } from "./components/store";
+import { VisitTracker } from "./components/visit-tracker";
 import type { Metadata } from "next";
 import { metadata as baseMetadata } from "./layout";
 import { sharedBuildMeta, withSharedBuild } from "./lib/share-meta";
@@ -48,6 +48,7 @@ export default async function Home() {
   const products = await readPublicCatalog();
   return (
     <StoreProvider products={products}>
+      <VisitTracker />
       <Header />
       <main>
         <ScrollVideo />
@@ -87,26 +88,6 @@ export default async function Home() {
               Los Mods son piezas personalizadas independientes. No son relojes originales de las
               marcas cuyos diseños sirven de inspiración, ni hay afiliación con ellas.
             </p>
-          </div>
-        </section>
-
-        <section className="extras" id="accesorios">
-          <div className="extras-head">
-            <h2>Más allá del reloj</h2>
-            <p>Objetos pequeños que completan lo que ya llevas en la muñeca.</p>
-          </div>
-          <div className="extras-row">
-            <ShowcaseButton productId="octagonal-necklace" />
-            <div className="extra-soon">
-              <h3>Tarjeteros</h3>
-              <p>Diseños compactos para lo esencial.</p>
-              <span>Próximamente</span>
-            </div>
-            <div className="extra-soon">
-              <h3>Pulseras</h3>
-              <p>Detalles sutiles, presencia precisa.</p>
-              <span>Próximamente</span>
-            </div>
           </div>
         </section>
 

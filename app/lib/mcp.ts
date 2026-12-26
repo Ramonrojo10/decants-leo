@@ -16,13 +16,14 @@ import {
   saveImage,
   uniqueId,
 } from "./catalog-store";
+import { visitSummary } from "./visits";
 
 const LATEST = "2025-06-18";
 const SUPPORTED = [LATEST, "2025-03-26"];
 
 const INSTRUCTIONS =
   "Este conector administra únicamente el catálogo de la tienda decantsleo.online (productos, precios, estados, fotos y orden). " +
-  "No da acceso a nada más. Los cambios se publican al instante en la tienda. " +
+  "También muestra las visitas de la página (ver_visitas, solo lectura). No da acceso a nada más. Los cambios se publican al instante en la tienda. " +
   "\"Quitar\" un producto solo lo oculta y se puede restaurar; ninguna acción borra información de forma definitiva y siempre se puede deshacer. " +
   "Antes de quitar productos o hacer cambios masivos, confirma con Leo qué piezas y qué cambios. " +
   "Para fotos: si Leo adjunta fotos en el chat, no se pueden pasar directamente; usa crear_link_de_fotos para que las suba desde su celular, o agregar_foto_por_url si tiene un enlace público. " +
@@ -445,6 +446,26 @@ const tools: Tool[] = [
       const name = str(args, "snapshot", 120);
       const restored = await restoreSnapshot(name || undefined);
       return { text: `Catálogo restaurado a la copia ${restored}.`, data: { restored } };
+    },
+  },
+  {
+    name: "ver_visitas",
+    description:
+      "Visitas de la página en los últimos días (solo lectura): personas por día, de dónde llegan, relojes más vistos, toques a WhatsApp y uso del armador. Las personas se cuentan por día: quien entra dos días cuenta dos veces.",
+    inputSchema: { type: "object", properties: { dias: { type: "number", description: "Cuántos días incluir contando hoy (1-90, por defecto 7)." } } },
+    async run(args) {
+      const days = typeof args.dias === "number" && Number.isFinite(args.dias) ? Math.min(90, Math.max(1, Math.floor(args.dias))) : 7;
+      const data = await visitSummary(days);
+      const top = (counts: Record<string, number>) =>
+        Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([key, n]) => `${key}: ${n}`).join(", ") || "sin datos";
+      const text = [
+        `Últimos ${days} días: ${data.visitors} visitantes, ${data.events.pagina ?? 0} páginas vistas, ${data.events.whatsapp ?? 0} toques a WhatsApp.`,
+        `Llegan de: ${top(data.sources)}`,
+        `Equipo: ${top(data.devices)}`,
+        `Relojes más vistos: ${top(data.products)}`,
+        `Armador: ${data.events.armador ?? 0} lo empezaron, ${data.events.armador_resumen ?? 0} llegaron al resumen, ${data.events.armador_enviado ?? 0} lo enviaron.`,
+      ].join("\n");
+      return { text, data };
     },
   },
 ];

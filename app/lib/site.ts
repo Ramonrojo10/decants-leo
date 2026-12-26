@@ -14,4 +14,4 @@ export function whatsappLink(message: string) {
 }
 
 export const GENERAL_MESSAGE =
-  "Hola Decants Leo. Quiero conocer el stock disponible de relojes y accesorios.";
+  "Hola Decants Leo. Quiero conocer el stock disponible de relojes.";

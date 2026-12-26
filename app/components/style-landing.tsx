@@ -1,6 +1,7 @@
 import { Header } from "./header";
 import { SiteFooter } from "./site-footer";
 import { StoreProvider } from "./store";
+import { VisitTracker } from "./visit-tracker";
 import { WatchBuilder } from "./watch-builder";
 import { ArrowUpRight, WhatsApp } from "./icons";
 import { STEPS, type ClassId } from "../data/builder";
@@ -156,6 +157,7 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
 
   return (
     <StoreProvider>
+      <VisitTracker />
       <Header home="/" />
       <main>
         <script

@@ -212,7 +212,7 @@ export function ScrollVideo() {
         <div className="hero-copy hero-copy--intro">
           <p className="place">Mods · Tijuana, Baja California</p>
           <h1>El tiempo,<br />a tu manera.</h1>
-          <p className="lede">Mods, relojes seleccionados y accesorios con carácter.</p>
+          <p className="lede">Mods y relojes seleccionados, con carácter.</p>
           {manifest ? (
             <p className="scroll-hint"><ArrowDown size={16} /> Desliza</p>
           ) : (

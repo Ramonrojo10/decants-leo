@@ -12,6 +12,7 @@ import {
 } from "react";
 import { coverOf, galleryOf, type Product } from "../data/products";
 import { GENERAL_MESSAGE, whatsappLink } from "../lib/site";
+import { track } from "../lib/track";
 import { ArrowUpRight, Close, WhatsApp } from "./icons";
 
 type StoreState = {
@@ -138,6 +139,7 @@ export function StoreProvider({ children, products = [] }: { children: React.Rea
       openDetail: (product) => {
         setDrawerOpen(false);
         setDetail(product);
+        track("producto", product.id);
       },
       openDrawer: () => {
         setDetail(null);
