@@ -218,3 +218,13 @@ test("catalog images only serve strictly validated names and the upload page is 
   assert.match(robots, /Disallow: \/api\/mcp/);
   assert.match(robots, /Disallow: \/subir-fotos/);
 });
+
+test("/api/version returns JSON without caching and the watcher stays inert locally", async () => {
+  const response = await render("/api/version");
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type") ?? "", /application\/json/i);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const body = await response.json();
+  assert.ok("running" in body && "builtAt" in body && "status" in body);
+  assert.equal(body.status, null);
+});

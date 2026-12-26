@@ -12,6 +12,7 @@ import type { Metadata } from "next";
 import { metadata as baseMetadata } from "./layout";
 import { sharedBuildMeta, withSharedBuild } from "./lib/share-meta";
 import { readPublicCatalog } from "./lib/catalog-store";
+import { startAutoUpdate } from "./lib/auto-update";
 import { GENERAL_MESSAGE, INSTAGRAM_URL, whatsappLink } from "./lib/site";
 
 // El catálogo se lee en cada visita (lo edita Leo desde su conector), no se congela en el build.
@@ -43,6 +44,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 }
 
 export default async function Home() {
+  startAutoUpdate();
   const products = await readPublicCatalog();
   return (
     <StoreProvider products={products}>
