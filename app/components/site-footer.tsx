@@ -7,6 +7,7 @@ export function SiteFooter({ home = "" }: { home?: string }) {
       <Wordmark />
       <nav aria-label="Pie de página">
         <a href={`${home}#stock`}>Stock</a>
+        <a href={`${home}#hechos`}>Hechos</a>
         <a href={`${home}#mods`}>Mods</a>
         <a href="/gmt">Mod GMT</a>
         <a href="/nautilus">Estilo Nautilus</a>

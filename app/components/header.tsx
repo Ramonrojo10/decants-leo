@@ -6,8 +6,8 @@ import { useStore } from "./store";
 
 const links = [
   { href: "#stock", label: "Stock" },
+  { href: "#hechos", label: "Hechos" },
   { href: "#arma", label: "Arma el tuyo" },
-  { href: "#mods", label: "Mods" },
   { href: "#contacto", label: "Contacto" },
 ];
 

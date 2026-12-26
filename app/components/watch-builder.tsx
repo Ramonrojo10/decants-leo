@@ -18,7 +18,7 @@ import {
   type ClassId,
   type StepId,
 } from "../data/builder";
-import { whatsappLink } from "../lib/site";
+import { whatsappLink, SITE_URL } from "../lib/site";
 import { track } from "../lib/track";
 import { ArrowUpRight, Check, WhatsApp } from "./icons";
 
@@ -137,8 +137,25 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
   }, [active, SUMMARY]);
   const className = CLASSES.find((c) => c.id === build.cls)!.name;
 
+  // Avanza solo la primera vez que se elige en cada paso; si regresan a comparar, se queda.
+  const advanced = useRef(new Set<string>());
+  const advanceTimer = useRef(0);
+  const goTo = (index: number) => {
+    clearTimeout(advanceTimer.current);
+    setActive(index);
+  };
+  useEffect(() => () => clearTimeout(advanceTimer.current), []);
+
   const choose = (step: StepId, id: string) => {
     countStart();
+    clearTimeout(advanceTimer.current);
+    const key = `${build.cls}-${step}`;
+    if (!advanced.current.has(key)) {
+      advanceTimer.current = window.setTimeout(() => {
+        advanced.current.add(key);
+        setActive((current) => (steps[current]?.id === step ? current + 1 : current));
+      }, 900);
+    }
     setBuild((current) => ({ ...current, parts: { ...current.parts, [step]: id } }));
     setLastChanged(step);
   };
@@ -147,13 +164,14 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
     if (cls === build.cls) return;
     countStart();
     setBuild(defaultBuild(cls));
-    setActive(0);
+    goTo(0);
     setLastChanged(null);
     setRender({ status: "idle" });
   };
 
   const shareUrl = () => {
-    const url = new URL(window.location.href);
+    // Dirección fija: el enlace ya se pinta desde el servidor, donde no existe window.
+    const url = new URL("/", SITE_URL);
     url.searchParams.set("arma", encodeBuild(build));
     url.hash = "arma";
     return url.toString();
@@ -271,7 +289,7 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
               <li key={s.id}>
                 <button
                   className={i === active ? "is-active" : i < active ? "is-done" : ""}
-                  onClick={() => setActive(i)}
+                  onClick={() => goTo(i)}
                   aria-current={i === active ? "step" : undefined}
                 >
                   <span>{i + 1}</span>
@@ -282,7 +300,7 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
             <li>
               <button
                 className={active === SUMMARY ? "is-active" : ""}
-                onClick={() => setActive(SUMMARY)}
+                onClick={() => goTo(SUMMARY)}
                 aria-current={active === SUMMARY ? "step" : undefined}
               >
                 <span>
@@ -305,6 +323,7 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
                       role="radio"
                       aria-checked={selected}
                       className={`option ${selected ? "is-selected" : ""}`}
+                      title={option.detail}
                       onClick={() => choose(step.id, option.id)}
                     >
                       <span className={`option-thumb option-thumb--${step.id}`}>
@@ -315,23 +334,25 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
                       </span>
                       <span className="option-text">
                         <b>{option.name}</b>
-                        <small>{option.detail}</small>
                       </span>
                       {selected && <Check size={16} className="option-check" />}
                     </button>
                   );
                 })}
               </div>
-              <div className="builder-nav">
-                <button className="btn btn--line" onClick={() => setActive(Math.max(0, active - 1))} disabled={active === 0}>
+              <div className="builder-nav builder-nav--bar">
+                <button className="btn btn--line" onClick={() => goTo(Math.max(0, active - 1))} disabled={active === 0}>
                   Anterior
                 </button>
                 <button className="btn btn--solid" onClick={() => {
                     countStart();
-                    setActive(active + 1);
+                    goTo(active + 1);
                   }}>
-                  {active === SUMMARY - 1 ? "Ver resumen" : "Siguiente"}
+                  {active === SUMMARY - 1 ? "Resumen" : "Siguiente"}
                 </button>
+                <a className="btn btn--line builder-send" href={sendLink()} target="_blank" rel="noreferrer">
+                  <WhatsApp /> Enviar a Leo
+                </a>
               </div>
             </div>
           ) : (

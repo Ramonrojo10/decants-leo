@@ -16,5 +16,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|hero/frames).*)"],
+  matcher: ["/((?!_next/static|_next/image|hero/pc|hero/cel).*)"],
 };

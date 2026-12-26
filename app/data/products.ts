@@ -94,6 +94,14 @@ export function coverOf(product: Product) {
   return galleryOf(product)[0] ?? { src: "", alt: product.name, kind: "photo" as const, caption: "", position: "50% 50%" };
 }
 
+/**
+ * Stock = listo para entregar. En cuanto la etiqueta dice "Sujeto a disponibilidad" (o se marca
+ * vendido, o se quita entrega inmediata) la pieza pasa sola a "Relojes que hemos hecho".
+ */
+export function isInStock(product: Product) {
+  return product.immediate && product.status !== "vendido" && !/sujeto a disponibilidad/i.test(product.label);
+}
+
 /** Filtros del catálogo: solo las categorías presentes, las sugeridas primero. */
 export function categoriesOf(items: Product[]): string[] {
   const present = [...new Set(items.map((p) => p.category))];

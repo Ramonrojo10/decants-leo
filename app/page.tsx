@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { ScrollVideo } from "./components/scroll-video";
-import { Catalog } from "./components/catalog";
+import { Catalog, MadeWatches } from "./components/catalog";
 import { WatchBuilder } from "./components/watch-builder";
 import { Header } from "./components/header";
 import { ArrowUpRight, Instagram, WhatsApp } from "./components/icons";
@@ -54,6 +54,8 @@ export default async function Home() {
         <ScrollVideo />
 
         <Catalog products={products} />
+
+        <MadeWatches products={products} />
 
         <WatchBuilder />
 

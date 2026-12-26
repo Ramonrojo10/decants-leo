@@ -283,3 +283,16 @@ test("the visit counter stores only totals and is readable just through the conn
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("the storefront splits ready stock from watches already made, and shows hero buttons at once", async () => {
+  const html = await (await render("/")).text();
+  const stock = html.slice(html.indexOf('id="stock"'), html.indexOf('id="hechos"'));
+  const made = html.slice(html.indexOf('id="hechos"'), html.indexOf('id="arma"'));
+  assert.match(stock, /Santos Dumont/);
+  assert.doesNotMatch(stock, /Consultar disponibilidad/);
+  assert.match(made, /Consultar disponibilidad/);
+  assert.match(made, /Quiero uno así/);
+  const intro = html.slice(html.indexOf("hero-copy--intro"), html.indexOf("hero-copy--done"));
+  assert.match(intro, /href="#stock"/);
+  await Promise.all(["pc/0001", "pc/0193", "cel/0001", "cel/0097"].map((n) => access(new URL(`../public/hero/${n}.webp`, import.meta.url))));
+});

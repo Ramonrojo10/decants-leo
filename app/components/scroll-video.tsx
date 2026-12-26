@@ -7,47 +7,38 @@ import { ArrowDown, WhatsApp } from "./icons";
 /**
  * Video de portada controlado por el scroll.
  *
- * El video (generado en Higgsfield) se convierte a una secuencia de cuadros
- * con `scripts/video-to-frames.sh`, que escribe /public/hero/frames/NNNN.<ext> y
- * /public/hero/manifest.json ({ "frames": N, "width": W, "height": H, "ext": "webp" }).
- * Mientras no exista el manifest, la portada muestra solo el texto.
+ * El video se guarda como secuencia de cuadros WebP en dos versiones:
+ *   /hero/pc/NNNN.webp   193 cuadros completos (1280 x 720)
+ *   /hero/cel/NNNN.webp  97 cuadros recortados al centro (480 x 720), para pantallas verticales
+ * El canvas mezcla cuadros vecinos, así que la animación es la misma en las dos.
  */
 
-type Manifest = { frames: number; width: number; height: number; ext?: string };
+type FrameSet = { dir: string; frames: number; width: number; height: number };
 
-const frameSrc = (index: number, ext = "jpg") => `/hero/frames/${String(index + 1).padStart(4, "0")}.${ext}`;
+const WIDE: FrameSet = { dir: "pc", frames: 193, width: 1280, height: 720 };
+const TALL: FrameSet = { dir: "cel", frames: 97, width: 480, height: 720 };
+
+const frameSrc = (set: FrameSet, index: number) => `/hero/${set.dir}/${String(index + 1).padStart(4, "0")}.webp`;
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
 export function ScrollVideo() {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [manifest, setManifest] = useState<Manifest | null>(null);
   const [phase, setPhase] = useState<"intro" | "play" | "done">("intro");
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/hero/manifest.json")
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: Manifest | null) => {
-        if (!cancelled && data?.frames) setManifest(data);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
     const canvas = canvasRef.current;
-    if (!section || !canvas || !manifest) return;
+    if (!section || !canvas) return;
+    // La versión vertical solo alcanza si la pantalla es más angosta que el recorte.
+    const set = window.innerWidth / window.innerHeight <= TALL.width / TALL.height ? TALL : WIDE;
     const context = canvas.getContext("2d", { alpha: false });
     if (!context) return;
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = "high";
 
-    canvas.width = manifest.width;
-    canvas.height = manifest.height;
+    canvas.width = set.width;
+    canvas.height = set.height;
 
     const images: HTMLImageElement[] = [];
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -75,7 +66,7 @@ export function ScrollVideo() {
       const base = Math.floor(position);
       const fraction = position - base;
       const first = ready(base);
-      const second = fraction > 0.001 ? ready(Math.min(base + 1, manifest.frames - 1)) : null;
+      const second = fraction > 0.001 ? ready(Math.min(base + 1, set.frames - 1)) : null;
       if (first && second) {
         context.globalAlpha = 1;
         context.drawImage(first, 0, 0, canvas.width, canvas.height);
@@ -98,7 +89,7 @@ export function ScrollVideo() {
     };
 
     const render = () => {
-      const position = eased * (manifest.frames - 1);
+      const position = eased * (set.frames - 1);
       if (position !== lastPosition) {
         lastPosition = position;
         draw(position);
@@ -141,24 +132,27 @@ export function ScrollVideo() {
         lastPosition = -1;
         schedule();
       };
-      image.src = frameSrc(i, manifest.ext);
+      image.src = frameSrc(set, i);
       images[i] = image;
     };
     // Orden: zancada gruesa primero para que haya cuadros cercanos pronto, luego se rellenan huecos.
     const order: number[] = [];
     const seen = new Set<number>();
     for (const stride of [16, 8, 4, 2, 1]) {
-      for (let i = 0; i < manifest.frames; i += stride) {
+      for (let i = 0; i < set.frames; i += stride) {
         if (!seen.has(i)) {
           seen.add(i);
           order.push(i);
         }
       }
     }
-    if (!seen.has(manifest.frames - 1)) order.push(manifest.frames - 1);
+    if (!seen.has(set.frames - 1)) order.push(set.frames - 1);
     load(0);
 
     let cursor = 1;
+    let started = false;
+    // Sin scroll solo se baja uno de cada 8 cuadros; el resto, cuando la persona empieza a bajar.
+    const coarse = Math.ceil(set.frames / 8);
     let stopped = false;
     let timer = 0;
     const idle = (cb: () => void) => {
@@ -169,9 +163,8 @@ export function ScrollVideo() {
     const pump = () => {
       if (stopped) return;
       for (let n = 0; n < 8 && cursor < order.length; n++) load(order[cursor++]);
-      if (cursor < order.length) idle(pump);
+      if (cursor < order.length && (started || cursor < coarse)) idle(pump);
     };
-    let started = false;
     const kick = () => {
       if (started) return;
       started = true;
@@ -195,17 +188,17 @@ export function ScrollVideo() {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [manifest]);
+  }, []);
 
   return (
     <section
       ref={sectionRef}
       id="inicio"
-      className={`scroll-video ${manifest ? "has-video" : ""}`}
+      className="scroll-video has-video"
       data-phase={phase}
     >
       <div className="scroll-video-stage">
-        {manifest && <canvas ref={canvasRef} className="scroll-video-canvas" aria-hidden="true" />}
+        <canvas ref={canvasRef} className="scroll-video-canvas" aria-hidden="true" />
         <div className="scroll-video-glint" aria-hidden="true" />
         <div className="scroll-video-shade" aria-hidden="true" />
 
@@ -213,29 +206,24 @@ export function ScrollVideo() {
           <p className="place">Mods · Tijuana, Baja California</p>
           <h1>El tiempo,<br />a tu manera.</h1>
           <p className="lede">Mods y relojes seleccionados, con carácter.</p>
-          {manifest ? (
-            <p className="scroll-hint"><ArrowDown size={16} /> Desliza</p>
-          ) : (
-            <div className="cta-row">
-              <a href="#stock" className="btn btn--solid">Ver stock</a>
-              <a href={whatsappLink(GENERAL_MESSAGE)} target="_blank" rel="noreferrer" className="btn btn--line">
-                <WhatsApp /> Escríbenos
-              </a>
-            </div>
-          )}
+          <div className="cta-row">
+            <a href="#stock" className="btn btn--solid">Ver stock</a>
+            <a href={whatsappLink(GENERAL_MESSAGE)} target="_blank" rel="noreferrer" className="btn btn--line">
+              <WhatsApp /> Escríbenos
+            </a>
+          </div>
+          <p className="scroll-hint"><ArrowDown size={16} /> Desliza</p>
         </div>
 
-        {manifest && (
-          <div className="hero-copy hero-copy--done">
-            <h2>Tu próximo reloj<br /><em>no pasa desapercibido.</em></h2>
-            <div className="cta-row">
-              <a href="#stock" className="btn btn--solid">Ver stock</a>
-              <a href={whatsappLink(GENERAL_MESSAGE)} target="_blank" rel="noreferrer" className="btn btn--line">
-                <WhatsApp /> Escríbenos
-              </a>
-            </div>
+        <div className="hero-copy hero-copy--done">
+          <h2>Tu próximo reloj<br /><em>no pasa desapercibido.</em></h2>
+          <div className="cta-row">
+            <a href="#stock" className="btn btn--solid">Ver stock</a>
+            <a href={whatsappLink(GENERAL_MESSAGE)} target="_blank" rel="noreferrer" className="btn btn--line">
+              <WhatsApp /> Escríbenos
+            </a>
           </div>
-        )}
+        </div>
       </div>
     </section>
   );
