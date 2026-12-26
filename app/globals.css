@@ -1276,6 +1276,13 @@ a {
   color: var(--muted);
 }
 
+.footer .footer-legal {
+  width: 100%;
+  max-width: 92ch;
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
 .footer nav {
   display: flex;
   flex-wrap: wrap;

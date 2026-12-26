@@ -1,6 +1,6 @@
 /** Categorías sugeridas; la categoría de un producto puede ser cualquier texto. */
-export type Category = "Seiko Mods" | "Relojes" | "Accesorios";
-export const SUGGESTED_CATEGORIES: Category[] = ["Seiko Mods", "Relojes", "Accesorios"];
+export type Category = "Mods" | "Relojes" | "Accesorios";
+export const SUGGESTED_CATEGORIES: Category[] = ["Mods", "Relojes", "Accesorios"];
 
 export type ProductStatus = "disponible" | "apartado" | "vendido";
 
@@ -106,57 +106,57 @@ export const products: Product[] = [
   {
     id: "santos-dumont",
     name: "Santos Dumont",
-    category: "Seiko Mods",
+    category: "Mods",
     label: "Entrega inmediata",
     immediate: true,
     image: "/products/santos-dumont-seiko-mod.jpg",
     position: "45% 60%",
     note: "Diseño rectangular, esfera clara y correa de piel negra.",
-    reference: "Mod personalizado con movimiento Seiko",
+    reference: "Mod personalizado con movimiento japonés",
   },
   {
     id: "gmt-bruce-wayne",
     name: "GMT Bruce Wayne",
-    category: "Seiko Mods",
+    category: "Mods",
     label: "Entrega inmediata",
     immediate: true,
     image: "/products/gmt-bruce-wayne-seiko-mod.jpg",
     position: "50% 40%",
     note: "Bisel GMT bicolor y brazalete estilo jubilee.",
-    reference: "Mod personalizado con movimiento Seiko",
+    reference: "Mod personalizado con movimiento japonés",
   },
   {
     id: "santos-classic",
     name: "Santos Classic",
-    category: "Seiko Mods",
+    category: "Mods",
     label: "Disponible",
     immediate: true,
     image: "/products/santos-seiko-mod.jpg",
     position: "50% 30%",
     note: "Acero, números romanos y una silueta limpia.",
-    reference: "Mod personalizado con movimiento Seiko",
+    reference: "Mod personalizado con movimiento japonés",
   },
   {
     id: "daytona-rainbow",
     name: "Daytona Rainbow",
-    category: "Seiko Mods",
+    category: "Mods",
     label: "Pieza especial",
     immediate: true,
     image: "/products/daytona-rainbow-seiko-mod.jpg",
     position: "50% 45%",
     note: "Cronógrafo visual con bisel multicolor y acabado bicolor.",
-    reference: "Mod personalizado con movimiento Seiko",
+    reference: "Mod personalizado con movimiento japonés",
   },
   {
     id: "big-bang",
     name: "Big Bang",
-    category: "Seiko Mods",
+    category: "Mods",
     label: "Entrega inmediata",
     immediate: true,
     image: "/products/big-bang-seiko-mod.jpg",
     position: "50% 45%",
     note: "Caja deportiva, correa de caucho y presencia contundente.",
-    reference: "Mod personalizado con movimiento Seiko",
+    reference: "Mod personalizado con movimiento japonés",
   },
   {
     id: "santos-full-ice",

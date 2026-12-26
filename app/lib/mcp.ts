@@ -216,7 +216,7 @@ type Tool = {
 const idProp = { type: "string", description: "Id del producto (ver_catalogo)." };
 const fieldProps = {
   name: { type: "string", description: "Nombre de la pieza." },
-  category: { type: "string", description: 'Categoría. Sugeridas: "Seiko Mods", "Relojes", "Accesorios"; puede ser otra.' },
+  category: { type: "string", description: 'Categoría. Sugeridas: "Mods", "Relojes", "Accesorios"; puede ser otra.' },
   price: { type: "string", description: 'Precio como texto, ej. "$3,500 MXN". Vacío para quitarlo.' },
   description: { type: "string", description: "Descripción larga. Vacío para quitarla." },
   label: { type: "string", description: 'Etiqueta bajo el nombre, ej. "Entrega inmediata".' },

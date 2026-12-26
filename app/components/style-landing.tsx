@@ -13,57 +13,57 @@ export const STYLE_PAGES: Record<
 > = {
   gmt: {
     slug: "gmt",
-    h1: "Seiko Mod GMT en Tijuana",
-    short: "Seiko Mod GMT",
+    h1: "Mod GMT en Tijuana",
+    short: "Mod GMT",
     crumb: "GMT",
     title: "Seiko Mod GMT en Tijuana",
     description:
       "Arma tu Seiko Mod GMT en Tijuana pieza por pieza: caja, esfera, bisel y extensible. Movimiento NH35, armado a mano por Leo y entrega en persona.",
-    waMessage: "Hola Decants Leo. Quiero armar un Seiko Mod GMT. ¿Me ayudan a elegir las piezas?",
+    waMessage: "Hola Decants Leo. Quiero armar un Mod GMT. ¿Me ayudan a elegir las piezas?",
     intro: "En esta clase eliges caja, esfera, bisel y extensible.",
   },
   nautilus: {
     slug: "nautilus",
-    h1: "Seiko Mod estilo Nautilus en Tijuana",
+    h1: "Mod estilo Nautilus en Tijuana",
     short: "Estilo Nautilus",
     crumb: "Estilo Nautilus",
     title: "Seiko Mod estilo Nautilus en Tijuana",
     description:
       "Arma tu Seiko Mod estilo Nautilus en Tijuana pieza por pieza: caja, esfera y correa. Movimiento NH35, armado a mano por Leo y entrega en persona.",
-    waMessage: "Hola Decants Leo. Quiero armar un Seiko Mod estilo Nautilus. ¿Me ayudan a elegir las piezas?",
+    waMessage: "Hola Decants Leo. Quiero armar un Mod estilo Nautilus. ¿Me ayudan a elegir las piezas?",
     intro: "En esta clase eliges caja, esfera y correa o extensible.",
   },
   santos: {
     slug: "santos",
-    h1: "Seiko Mod estilo Santos en Tijuana",
+    h1: "Mod estilo Santos en Tijuana",
     short: "Estilo Santos",
     crumb: "Estilo Santos",
     title: "Seiko Mod estilo Santos en Tijuana",
     description:
       "Arma tu Seiko Mod estilo Santos en Tijuana pieza por pieza: caja, esfera y correa. Movimiento NH35, armado a mano por Leo y entrega en persona.",
-    waMessage: "Hola Decants Leo. Quiero armar un Seiko Mod estilo Santos. ¿Me ayudan a elegir las piezas?",
+    waMessage: "Hola Decants Leo. Quiero armar un Mod estilo Santos. ¿Me ayudan a elegir las piezas?",
     intro: "En esta clase eliges caja, esfera y correa o extensible.",
   },
   daytona: {
     slug: "daytona",
-    h1: "Seiko Mod estilo Daytona en Tijuana",
+    h1: "Mod estilo Daytona en Tijuana",
     short: "Estilo Daytona",
     crumb: "Estilo Daytona",
     title: "Seiko Mod estilo Daytona en Tijuana",
     description:
       "Arma tu Seiko Mod estilo Daytona en Tijuana: caja con bisel, esfera y extensible. Movimiento NH35, armado a mano por Leo y entrega en persona.",
-    waMessage: "Hola Decants Leo. Quiero armar un Seiko Mod estilo Daytona. ¿Me ayudan a elegir las piezas?",
+    waMessage: "Hola Decants Leo. Quiero armar un Mod estilo Daytona. ¿Me ayudan a elegir las piezas?",
     intro: "En esta clase eliges caja con bisel, esfera y extensible.",
   },
   daydate: {
     slug: "day-date",
-    h1: "Seiko Mod estilo Day-Date en Tijuana",
+    h1: "Mod estilo Day-Date en Tijuana",
     short: "Estilo Day-Date",
     crumb: "Estilo Day-Date",
     title: "Seiko Mod estilo Day-Date en Tijuana",
     description:
       "Arma tu Seiko Mod estilo Day-Date en Tijuana: caja con bisel acanalado, esfera y extensible President o Jubilee. Movimiento NH35, armado a mano por Leo.",
-    waMessage: "Hola Decants Leo. Quiero armar un Seiko Mod estilo Day-Date. ¿Me ayudan a elegir las piezas?",
+    waMessage: "Hola Decants Leo. Quiero armar un Mod estilo Day-Date. ¿Me ayudan a elegir las piezas?",
     intro: "En esta clase eliges caja con bisel, esfera y extensible.",
   },
 };
@@ -117,7 +117,7 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
   const faqs = [
     {
       q: "¿Qué movimiento usa?",
-      a: "Todos los Seiko Mod de Leo usan movimiento automático NH35.",
+      a: "Todos los Mods de Leo usan movimiento japonés automático NH35.",
     },
     {
       q: "¿Puedo combinar cualquier pieza?",
@@ -168,7 +168,7 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
           </nav>
           <h1>{page.h1}</h1>
           <p>
-            Leo arma cada reloj a mano en Tijuana, sobre movimiento automático NH35. Es un Seiko
+            Leo arma cada reloj a mano en Tijuana, sobre movimiento automático NH35. Es un
             Mod {styleName}: una pieza personalizada, inspirada en ese estilo, sin afiliación con la
             marca que lo inspira.
           </p>

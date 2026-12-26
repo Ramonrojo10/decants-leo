@@ -146,7 +146,7 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
   const summaryLines = steps.map((s) => `${s.label}: ${optionOf(build.cls, s.id, build.parts[s.id]!).name}`);
   const sendLink = () =>
     whatsappLink(
-      `Hola Decants Leo. Quiero armar este Seiko Mod (${className}):\n${summaryLines.join(
+      `Hola Decants Leo. Quiero armar este Mod (${className}):\n${summaryLines.join(
         "\n",
       )}\n¿Me confirman disponibilidad y precio?\n${shareUrl()}`,
     );
@@ -201,7 +201,7 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
   return (
     <section className="builder" id="arma" aria-labelledby="arma-title">
       <div className="builder-head">
-        <h2 id="arma-title">Arma tu Seiko Mod</h2>
+        <h2 id="arma-title">Arma tu Mod</h2>
         <p>
           Elige cada pieza y mira cómo queda. Leo lo arma a mano y te confirma componentes y
           precio antes de empezar.
@@ -335,7 +335,7 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
                 ))}
                 <div>
                   <dt>Movimiento</dt>
-                  <dd>Seiko NH35 automático</dd>
+                  <dd>Japonés NH35 automático</dd>
                 </div>
                 <div>
                   <dt>Precio</dt>

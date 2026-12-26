@@ -33,7 +33,6 @@ test("renders the Decants Leo storefront and production metadata", async () => {
   assert.match(html, /<title>Decants Leo · Seiko Mods en Tijuana \| Arma tu reloj<\/title>/i);
   assert.match(html, /El tiempo,/);
   assert.match(html, /Stock seleccionado/);
-  assert.match(html, /Seiko Mods/);
   assert.match(html, /Santos/);
   assert.match(html, /<link rel="canonical" href="https:\/\/decantsleo\.online\/?"/i);
   assert.match(html, /property="og:image" content="https:\/\/decantsleo\.online\/og\.jpg"/i);
@@ -75,16 +74,16 @@ test("keeps licensed audio, catalog assets, and disclosure copy in source", asyn
   await Promise.all([
     access(new URL("../public/og.jpg", import.meta.url)),
     access(new URL("../public/products/santos-dumont-seiko-mod.jpg", import.meta.url)),
-    access(new URL("../public/brand/instagram-profile.jpg", import.meta.url)),
+    access(new URL("../public/brand/leon-decants-leo.jpg", import.meta.url)),
   ]);
 });
 
 const STYLE_PAGES = [
-  ["gmt", "Seiko Mod GMT en Tijuana"],
-  ["nautilus", "Seiko Mod estilo Nautilus en Tijuana"],
-  ["santos", "Seiko Mod estilo Santos en Tijuana"],
-  ["daytona", "Seiko Mod estilo Daytona en Tijuana"],
-  ["day-date", "Seiko Mod estilo Day-Date en Tijuana"],
+  ["gmt", "Mod GMT en Tijuana"],
+  ["nautilus", "Mod estilo Nautilus en Tijuana"],
+  ["santos", "Mod estilo Santos en Tijuana"],
+  ["daytona", "Mod estilo Daytona en Tijuana"],
+  ["day-date", "Mod estilo Day-Date en Tijuana"],
 ];
 
 test("renders the indexable style landing pages", async () => {
@@ -227,4 +226,17 @@ test("/api/version returns JSON without caching and the watcher stays inert loca
   const body = await response.json();
   assert.ok("running" in body && "builtAt" in body && "status" in body);
   assert.equal(body.status, null);
+});
+
+test("the word Seiko never shows in page content, only in head metadata", async () => {
+  for (const path of ["/", "/gmt", "/nautilus", "/santos", "/daytona", "/day-date"]) {
+    const html = await (await render(path)).text();
+    assert.match(html, /<title>[^<]*Seiko Mod/i, path);
+    const body = html
+      .slice(html.search(/<body/i))
+      .replace(/<script[\s\S]*?<\/script>/gi, "")
+      .replace(/(src|srcset|href)="[^"]*"/gi, "");
+    assert.doesNotMatch(body, /seiko/i, path);
+    assert.match(body, /no son originales de las marcas/i, path);
+  }
 });

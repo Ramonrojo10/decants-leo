@@ -7,8 +7,8 @@ export function SiteFooter({ home = "" }: { home?: string }) {
       <Wordmark />
       <nav aria-label="Pie de página">
         <a href={`${home}#stock`}>Stock</a>
-        <a href={`${home}#mods`}>Seiko Mods</a>
-        <a href="/gmt">Seiko Mod GMT</a>
+        <a href={`${home}#mods`}>Mods</a>
+        <a href="/gmt">Mod GMT</a>
         <a href="/nautilus">Estilo Nautilus</a>
         <a href="/santos">Estilo Santos</a>
         <a href="/daytona">Estilo Daytona</a>
@@ -21,6 +21,11 @@ export function SiteFooter({ home = "" }: { home?: string }) {
         {" · "}Entrega en persona en Tijuana
       </p>
       <p>Tijuana · Baja California · © {new Date().getFullYear()} Decants Leo</p>
+      <p className="footer-legal">
+        Todos los relojes son piezas personalizadas (mods) independientes, no son originales de las marcas que los
+        inspiran. Decants Leo no tiene afiliación con esas marcas ni con los fabricantes de los componentes. Los
+        nombres mencionados son solo referencia de estilo y pertenecen a sus respectivos dueños.
+      </p>
     </footer>
   );
 }

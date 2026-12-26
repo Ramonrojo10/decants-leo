@@ -27,7 +27,7 @@ export type Step = {
 export type Build = { cls: ClassId; parts: Partial<Record<StepId, string>> };
 
 export const FAMILY = {
-  name: "Seiko Mod · movimiento NH35",
+  name: "Mod · movimiento japonés NH35",
   note: "Piezas reales de Leo · todas combinables dentro de su clase",
 };
 

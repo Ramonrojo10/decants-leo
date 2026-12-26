@@ -210,9 +210,9 @@ export function ScrollVideo() {
         <div className="scroll-video-shade" aria-hidden="true" />
 
         <div className="hero-copy hero-copy--intro">
-          <p className="place">Seiko Mods · Tijuana, Baja California</p>
+          <p className="place">Mods · Tijuana, Baja California</p>
           <h1>El tiempo,<br />a tu manera.</h1>
-          <p className="lede">Seiko Mods, relojes seleccionados y accesorios con carácter.</p>
+          <p className="lede">Mods, relojes seleccionados y accesorios con carácter.</p>
           {manifest ? (
             <p className="scroll-hint"><ArrowDown size={16} /> Desliza</p>
           ) : (

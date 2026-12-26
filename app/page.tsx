@@ -29,7 +29,7 @@ const modSteps = [
   },
   {
     title: "Se arma y se entrega",
-    text: "Montado sobre movimiento Seiko automático y entregado en mano en Tijuana.",
+    text: "Montado sobre movimiento japonés automático y entregado en mano en Tijuana.",
   },
 ];
 
@@ -57,19 +57,19 @@ export default async function Home() {
         <WatchBuilder />
 
         <p className="style-links">
-          Páginas por estilo: <a href="/gmt">Seiko Mod GMT</a> · <a href="/nautilus">Estilo Nautilus</a> ·{" "}
+          Páginas por estilo: <a href="/gmt">Mod GMT</a> · <a href="/nautilus">Estilo Nautilus</a> ·{" "}
           <a href="/santos">Estilo Santos</a> · <a href="/daytona">Estilo Daytona</a> ·{" "}
           <a href="/day-date">Estilo Day-Date</a>
         </p>
 
         <section className="mods" id="mods">
           <div className="mods-figure">
-            <img src="/products/coleccion-seiko-mods-decants-leo.jpg" alt="Colección de Seiko Mods de Decants Leo en estuche sobre mesa de billar, foto real" loading="lazy" />
+            <img src="/products/coleccion-seiko-mods-decants-leo.jpg" alt="Colección de Mods de Decants Leo en estuche sobre mesa de billar, foto real" loading="lazy" />
           </div>
           <div className="mods-text">
-            <h2>Seiko Mods:<br /><em>una base confiable, una estética tuya.</em></h2>
+            <h2>Mods:<br /><em>una base confiable, una estética tuya.</em></h2>
             <p>
-              Un Seiko Mod reúne componentes seleccionados alrededor de un movimiento Seiko. Es una
+              Un Mod reúne componentes seleccionados alrededor de un movimiento japonés. Es una
               pieza personalizada para quien quiere una silueta distinta sin perder lo mecánico.
             </p>
             <ol className="steps">
@@ -84,8 +84,8 @@ export default async function Home() {
               Arma el tuyo <ArrowUpRight />
             </a>
             <p className="fine-print">
-              Los Seiko Mods son piezas personalizadas independientes. No hay afiliación con Seiko
-              ni con las marcas cuyos diseños sirven de inspiración.
+              Los Mods son piezas personalizadas independientes. No son relojes originales de las
+              marcas cuyos diseños sirven de inspiración, ni hay afiliación con ellas.
             </p>
           </div>
         </section>
@@ -111,7 +111,7 @@ export default async function Home() {
         </section>
 
         <section className="community">
-          <img src="/brand/instagram-profile.jpg" alt="Perfil de Instagram de Decants Leo" loading="lazy" />
+          <img src="/brand/leon-decants-leo.jpg" alt="León dorado, símbolo de Decants Leo" loading="lazy" />
           <div>
             <h2>Cada entrega, en historias.</h2>
             <p>
