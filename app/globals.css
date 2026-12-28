@@ -1891,3 +1891,38 @@ a {
 .sheet-body > .badge {
   margin: 4px 0 8px;
 }
+
+/* Resumen en móvil: "Enviar a Leo" siempre a la vista mientras el armador está en pantalla. */
+.builder-sendbar {
+  display: none;
+}
+@media (max-width: 900px) {
+  .builder-sendbar {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    padding: 14px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(rgba(5, 5, 5, 0), var(--ink) 30%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .builder-sendbar.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .builder-sendbar .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .builder-summary .builder-send-inline {
+    display: none;
+  }
+  .builder-summary {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}

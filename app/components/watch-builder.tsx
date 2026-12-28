@@ -123,6 +123,16 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
   const steps = STEPS[build.cls];
   const SUMMARY = steps.length;
 
+  // Barra "Enviar a Leo" fija en móvil: solo mientras el armador está en pantalla.
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = document.getElementById("arma");
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   // Contador: una vez por visita, si empezaron a armar y si llegaron al resumen.
   const counted = useRef({ start: false, summary: false });
   const countStart = () => {
@@ -398,7 +408,7 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
               </div>
 
               <div className="builder-nav">
-                <a className="btn btn--solid" href={sendLink()} target="_blank" rel="noreferrer">
+                <a className="btn btn--solid builder-send-inline" href={sendLink()} target="_blank" rel="noreferrer">
                   <WhatsApp /> Enviar a Leo
                 </a>
                 <button className="btn btn--line" onClick={copy}>
@@ -420,6 +430,13 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
           )}
         </div>
       </div>
+      {active === SUMMARY && (
+        <div className={`builder-sendbar${inView ? " is-visible" : ""}`}>
+          <a className="btn btn--solid" href={sendLink()} target="_blank" rel="noreferrer">
+            <WhatsApp /> Enviar a Leo
+          </a>
+        </div>
+      )}
     </section>
   );
 }
