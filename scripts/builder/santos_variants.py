@@ -374,3 +374,53 @@ for name, ring, ring_hi in (("dial-santos-22", (24, 25, 28), (112, 116, 122)), (
     p.circle(500, 1000, 11, fill=(38, 39, 42), outline=(96, 98, 102), width=1)
     p.circle(500, 1000, 3.4, fill=(150, 152, 156))
     save(name, p.done(o), wa)
+
+# skeleton con romanos en otros colores: mismo puente y movimiento, cambian números, letras y manecillas
+c, a = load("dial-santos-07")
+L = lum(c)
+spread = c.max(-1) - c.min(-1)
+frame = (XX > 254) & (XX < 746) & (YY > 760) & (YY < 1254)
+light = (L > 190) & (spread < 30) & frame
+disk = np.hypot(*np.mgrid[-5:6, -5:6]) <= 5
+thick = ndi.binary_opening(light, structure=disk)
+# trazos finos de X, XI, XII y VI: solo en su zona, para no pintar brillos del movimiento
+thin = np.zeros_like(light)
+for x0, x1, y0, y1 in ((254, 412, 944, 1022), (425, 572, 760, 925), (490, 535, 1090, 1254),
+                       (405, 455, 845, 905), (406, 442, 1160, 1207), (436, 516, 1064, 1106)):
+    thin[y0:y1, x0:x1] = light[y0:y1, x0:x1]
+# huecos por donde se ve el fondo, a la izquierda: blanco puro, no son números
+holes = np.zeros_like(light)
+for x0, x1, y0, y1 in ((302, 366, 915, 962), (270, 322, 938, 996), (288, 340, 1000, 1024), (274, 342, 1038, 1116)):
+    holes[y0:y1, x0:x1] = L[y0:y1, x0:x1] > 249.5
+holes = ndi.binary_dilation(ndi.binary_opening(holes, iterations=2), iterations=3)
+holes &= (YY > 882 + (XX - 252) * 0.552) | (YY > 965)  # sin comerse el número de arriba
+sel = (thick | thin) & ~holes
+lab, n = ndi.label(sel)
+sizes = ndi.sum(sel, lab, range(n + 1))
+keep = sizes > 260
+keep[0] = False
+for i in range(1, n + 1):  # triángulos de las esquinas: son fondo
+    cy, cx = ndi.center_of_mass(lab == i) if keep[i] else (1000, 500)
+    if abs(cx - 500) > 165 and abs(cy - 1000) > 165:
+        keep[i] = False
+bars = ndi.binary_dilation(keep[lab], iterations=2) & frame & ~holes
+bridge = np.clip((L - 135) / 75, 0, 1) * soft(bars, 0.6) * np.clip((44 - spread) / 14, 0, 1)
+handb = np.clip((c[..., 2] - c[..., 0] - 26) / 40, 0, 1)
+handb = handb * ndi.binary_dilation(ndi.binary_opening(handb > 0.5, iterations=1), iterations=3) * (YY < 1090)
+second = np.clip(4 - np.hypot(XX - 308 - 190 * np.clip((XX - 308) / 190, 0, 1), YY - 1074 + 69 * np.clip((XX - 308) / 190, 0, 1)), 0, 1)
+handb = np.maximum(handb, second * np.clip((c[..., 2] - c[..., 0] - 14) / 30, 0, 1))
+text = rrect(438, 919, 563, 946, 1) * np.clip((190 - L) / 110, 0, 1) * (1 - handb)
+shade = np.clip(L / 246, 0, 1.03)[..., None]
+for name, col, hcol, tcol in (("dial-santos-24", (34, 35, 38), (222, 225, 230), (205, 208, 213)),
+                              ("dial-santos-25", (58, 214, 194), (26, 27, 30), (16, 120, 108)),
+                              ("dial-santos-26", (232, 184, 150), (104, 58, 44), (40, 24, 18))):
+    o = mix(c, np.array(col, np.float32) * shade, bridge)
+    relief = np.clip(ndi.shift(bridge, (1.6, 1.6), order=1) - bridge, 0, 1)
+    o = o * (1 - 0.35 * relief[..., None])
+    if name.endswith("24"):  # filo claro para que lo negro se lea sobre el movimiento
+        o = o + np.clip(bridge - ndi.shift(bridge, (1.2, 1.2), order=1), 0, 1)[..., None] * 70
+    o = mix(o, np.broadcast_to(np.array(col, np.float32), o.shape), rrect(434, 921, 567, 946, 1) * (1 - handb))
+    o = mix(o, np.broadcast_to(np.array(tcol, np.float32), o.shape), text)
+    hl = np.clip(0.72 + (L - 70) / 160, 0.6, 1.2)[..., None]
+    o = mix(o, np.array(hcol, np.float32) * hl, handb)
+    save(name, o, a)
