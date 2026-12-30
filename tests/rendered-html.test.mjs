@@ -304,6 +304,6 @@ test("Santos: cronógrafos VK en la misma clase y enlaces anteriores intactos", 
   assert.equal(await og("/santos?arma=santos.santos-21.santos-08.santos-20"), false, "caja crono con esfera automática");
   assert.equal(await og("/santos?arma=santos.santos-08.santos-22.santos-08"), false, "caja automática con esfera crono");
   const html = (await (await render("/santos")).text()).replace(/<!-- -->/g, "");
-  assert.match(html, /1,440 combinaciones/);
+  assert.match(html, /1,670 combinaciones/);
   assert.match(html, /VK63 mecacuarzo/);
 });

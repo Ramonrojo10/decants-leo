@@ -424,3 +424,20 @@ for name, col, hcol, tcol in (("dial-santos-24", (34, 35, 38), (222, 225, 230), 
     hl = np.clip(0.72 + (L - 70) / 160, 0.6, 1.2)[..., None]
     o = mix(o, np.array(hcol, np.float32) * hl, handb)
     save(name, o, a)
+
+# correa de caucho negra: misma forma y tornillos del extensible negro, con superficie mate
+c, a = load("strap-santos-16")
+L = lum(c)
+screw = np.zeros_like(L)
+for sx, sy in ((119, 80), (384, 80), (110, 150), (394, 150), (99, 242), (404, 242), (97, 334), (405, 334),
+               (97, 1321), (403, 1321), (98, 1430), (399, 1430), (108, 1541), (394, 1541), (117, 1629), (386, 1629)):
+    cx, cy = 280 + sx / 1.1364, 300 + (sy - 18) / 1.1364
+    screw = np.maximum(screw, np.clip((1 - np.hypot((XX - cx) / 25, (YY - cy) / (17 if sy < 700 else 20))) * 12, 0, 1))
+wgt = ((a > 40) & (screw < 0.01)).astype(np.float32)
+matte = ndi.gaussian_filter(L * wgt, (1.2, 45)) / np.maximum(ndi.gaussian_filter(wgt, (1.2, 45)), 0.02)
+matte = ndi.gaussian_filter(np.interp(matte, [0, 25, 60, 110, 255], [8, 31, 57, 74, 96]), (3, 0))
+grain = ndi.gaussian_filter(np.random.default_rng(11).normal(0, 1, L.shape), 0.9)
+matte = matte + grain / grain.std() * 2.4 * np.clip(matte / 40, 0.2, 1)
+side = np.clip(np.minimum(XX - 296, 705 - XX) / 26, 0, 1)
+matte = matte * (0.72 + 0.28 * side)
+save("strap-santos-21", mix(np.dstack([matte, matte, matte + 1.5]), c, screw), a)
