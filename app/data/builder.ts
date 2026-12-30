@@ -12,14 +12,17 @@
 export type ClassId = "gmt" | "nautilus" | "santos" | "daytona" | "daydate";
 export type StepId = "case" | "dial" | "bezel" | "bracelet" | "strap";
 
-/** NH35 automático (el normal) o cronógrafo VK63 mecacuarzo. */
-export type Movement = "nh35" | "vk";
+/** NH35 automático (el normal), NH34 con aguja GMT o cronógrafo VK63 mecacuarzo. */
+export type Movement = "nh35" | "nh34" | "vk";
+
+/** Versiones de la clase GMT / Submariner: comparten caja, bisel y extensible; cambia la esfera. */
+export type GmtVersion = "gmt" | "sub";
 
 export type PartOption = {
   id: string;
   name: string;
   detail: string;
-  /** Solo en cajas y esferas de cronógrafo; sin valor = NH35. */
+  /** Cajas y esferas de cronógrafo (vk) y esferas con aguja GMT (nh34); sin valor = NH35. */
   movement?: Movement;
 };
 
@@ -39,18 +42,19 @@ export const FAMILY = {
 
 export const MOVEMENTS: Record<Movement, { family: string; spec: string }> = {
   nh35: { family: FAMILY.name, spec: "Japonés NH35 automático" },
+  nh34: { family: "Mod · movimiento japonés NH34", spec: "Japonés NH34 automático con aguja GMT" },
   vk: { family: "Mod · cronógrafo japonés VK63", spec: "Japonés VK63 mecacuarzo, cronógrafo (usa pila)" },
 };
 
-/** En Santos y Day-Date hay variantes de color dibujadas sobre las piezas de Leo. */
-export const noteOf = (cls: ClassId) => (cls === "santos" || cls === "daydate" ? "Vista ilustrativa · Leo confirma cada pieza" : FAMILY.note);
+/** Donde hay variantes de color dibujadas sobre las piezas de Leo. */
+export const noteOf = (cls: ClassId) => (cls === "santos" || cls === "daydate" || cls === "gmt" ? "Vista ilustrativa · Leo confirma cada pieza" : FAMILY.note);
 
 /** Aviso del armador: solo en las clases donde la caja limita las esferas. */
 export const comboNoteOf = (cls: ClassId) =>
   cls === "santos" ? "En los modelos cronógrafo, las opciones de carátula son limitadas." : null;
 
 export const CLASSES: { id: ClassId; label: string; name: string }[] = [
-  { id: "gmt", label: "GMT", name: "Clase GMT" },
+  { id: "gmt", label: "GMT / Submariner", name: "GMT / Submariner" },
   { id: "nautilus", label: "Nautilus", name: "Clase Nautilus" },
   { id: "santos", label: "Santos", name: "Clase Santos" },
   { id: "daytona", label: "Daytona", name: "Clase Daytona" },
@@ -67,6 +71,14 @@ const list = (cls: ClassId, items: [string, string][]) => items.map(([id, name])
 const crono = (cls: ClassId, items: [string, string][]): PartOption[] =>
   items.map(([id, name]) => ({ id, name, detail: "Cronógrafo VK63 mecacuarzo · caja y esfera de cronógrafo van juntas", movement: "vk" }));
 
+const conAgujaGmt = (items: [string, string][]): PartOption[] =>
+  list("gmt", items).map((o) => ({ ...o, movement: "nh34" }));
+
+export const GMT_VERSIONS: { id: GmtVersion; label: string; detail: string }[] = [
+  { id: "gmt", label: "GMT", detail: "Con aguja GMT · NH34" },
+  { id: "sub", label: "Submariner", detail: "Sin aguja GMT · NH35" },
+];
+
 export const STEPS: Record<ClassId, Step[]> = {
   gmt: [
     {
@@ -77,13 +89,17 @@ export const STEPS: Record<ClassId, Step[]> = {
         ["gmt-02", "Acero"],
         ["gmt-05", "Oro rosa"],
         ["gmt-07", "Bicolor oro rosa"],
+        ["gmt-12", "Oro amarillo"],
+        ["gmt-13", "Bicolor oro amarillo"],
+        ["gmt-14", "Negro PVD"],
       ]),
     },
     {
       id: "dial",
       label: "Esfera",
       question: "¿Qué esfera?",
-      options: list("gmt", [
+      options: [
+        ...conAgujaGmt([
         ["gmt-01", "Aventurina azul · manecillas doradas"],
         ["gmt-02", "Negra · aguja GMT roja"],
         ["gmt-03", "Meteorito · aguja GMT roja"],
@@ -92,14 +108,29 @@ export const STEPS: Record<ClassId, Step[]> = {
         ["gmt-09", "Negra · aguja GMT morada"],
         ["gmt-10", "Meteorito · aguja GMT verde"],
         ["gmt-11", "Negra · aguja GMT verde"],
-      ]),
+        ["gmt-12", "Negra · detalles dorados"],
+        ["gmt-13", "Blanca · aguja GMT naranja"],
+        ]),
+        ...list("gmt", [
+          ["sub-01", "Negra"],
+          ["sub-02", "Azul"],
+          ["sub-03", "Verde"],
+          ["sub-04", "Azul degradado a negro"],
+          ["sub-05", "Gris · segundero turquesa"],
+          ["sub-06", "Azul · segundero rojo"],
+          ["sub-07", "Chocolate · detalles oro rosa"],
+          ["sub-08", "Negra · detalles dorados"],
+          ["sub-09", "Negra · detalles oro rosa"],
+          ["sub-10", "Azul · detalles dorados"],
+        ]),
+      ],
     },
     {
       id: "bezel",
       label: "Bisel",
       question: "¿Y el bisel?",
       options: list("gmt", [
-        ["gmt-02", "Coke (rojo)"],
+        ["gmt-02", "Rojo"],
         ["gmt-03", "Pepsi (azul y rojo)"],
         ["gmt-01", "Negro y dorado"],
         ["gmt-04", "Negro y gris"],
@@ -107,6 +138,20 @@ export const STEPS: Record<ClassId, Step[]> = {
         ["gmt-08", "Batman (azul y negro)"],
         ["gmt-09", "Morado y negro"],
         ["gmt-11", "Sprite (verde y negro)"],
+        ["gmt-12", "Coke (negro y rojo)"],
+        ["gmt-13", "Negro y gris, oro rosa"],
+        ["gmt-14", "Acero 24 h"],
+        ["sub-01", "60 min · negro"],
+        ["sub-02", "60 min · azul"],
+        ["sub-03", "60 min · verde"],
+        ["sub-04", "60 min · negro y dorado"],
+        ["sub-05", "60 min · azul y dorado"],
+        ["sub-06", "60 min · gris plata en relieve"],
+        ["sub-07", "60 min · negro mate"],
+        ["sub-08", "60 min · negro mate, borde dorado"],
+        ["sub-09", "60 min · negro mate, borde oro rosa"],
+        ["sub-10", "60 min · negro mate PVD"],
+        ["sub-11", "60 min · oro rosa en relieve"],
       ]),
     },
     {
@@ -119,6 +164,13 @@ export const STEPS: Record<ClassId, Step[]> = {
         ["gmt-07", "Jubilee bicolor oro rosa"],
         ["gmt-08", "Oyster acero"],
         ["gmt-05", "Oyster oro rosa"],
+        ["gmt-12", "Oyster oro amarillo"],
+        ["gmt-13", "Oyster bicolor dorado"],
+        ["gmt-14", "Oyster bicolor oro rosa"],
+        ["gmt-15", "Oyster negro PVD"],
+        ["gmt-16", "Jubilee oro amarillo"],
+        ["gmt-17", "Jubilee oro rosa"],
+        ["gmt-18", "Caucho negro"],
       ]),
     },
   ],
@@ -364,11 +416,27 @@ export function optionOf(cls: ClassId, step: StepId, id: string) {
   return STEPS[cls].find((s) => s.id === step)!.options.find((o) => o.id === id)!;
 }
 
-/** La caja manda: define si el reloj es automático o cronógrafo. */
-export const movementOf = (build: Build): Movement => optionOf(build.cls, "case", build.parts.case!).movement ?? "nh35";
+/** En Santos manda la caja (automático o cronógrafo); en GMT / Submariner manda la esfera. */
+export const movementOf = (build: Build): Movement => {
+  const step = build.cls === "gmt" ? "dial" : "case";
+  return optionOf(build.cls, step, build.parts[step]!).movement ?? "nh35";
+};
+
+export const gmtVersionOf = (build: Build): GmtVersion => (movementOf(build) === "nh34" ? "gmt" : "sub");
+
+/** Cambia entre GMT y Submariner: conserva caja y extensible, y pone esfera y bisel de esa versión. */
+export const withGmtVersion = (build: Build, version: GmtVersion): Build =>
+  gmtVersionOf(build) === version
+    ? build
+    : { ...build, parts: { ...build.parts, dial: version === "gmt" ? "gmt-02" : "sub-01", bezel: version === "gmt" ? "gmt-02" : "sub-01" } };
 
 /** Opciones de un paso; la esfera se limita a las del mismo movimiento que la caja. */
 export function optionsFor(build: Build, step: Step) {
+  // los biseles se combinan todos; primero van los propios de la versión elegida
+  if (build.cls === "gmt" && step.id === "bezel") {
+    const own = `${gmtVersionOf(build)}-`;
+    return [...step.options].sort((a, b) => Number(b.id.startsWith(own)) - Number(a.id.startsWith(own)));
+  }
   if (step.id !== "dial") return step.options;
   const movement = movementOf(build);
   return step.options.filter((o) => (o.movement ?? "nh35") === movement);
@@ -391,6 +459,7 @@ export const movementInfoOf = (build: Build) =>
 
 export function combosOf(cls: ClassId) {
   const steps = STEPS[cls];
+  if (cls === "gmt") return steps.reduce((total, s) => total * s.options.length, 1);
   const per = (movement: Movement) =>
     steps.reduce(
       (total, s) =>

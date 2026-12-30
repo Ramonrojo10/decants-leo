@@ -14,14 +14,14 @@ export const STYLE_PAGES: Record<
 > = {
   gmt: {
     slug: "gmt",
-    h1: "Mod GMT en Tijuana",
-    short: "Mod GMT",
-    crumb: "GMT",
-    title: "Seiko Mod GMT en Tijuana",
+    h1: "Mod GMT y Submariner en Tijuana",
+    short: "Mod GMT / Submariner",
+    crumb: "GMT / Submariner",
+    title: "Seiko Mod GMT y Submariner en Tijuana",
     description:
-      "Arma tu Seiko Mod GMT en Tijuana pieza por pieza: caja, esfera, bisel y extensible. Movimiento NH35, armado a mano por Leo y entrega en persona.",
-    waMessage: "Hola Decants Leo. Quiero armar un Mod GMT. ¿Me ayudan a elegir las piezas?",
-    intro: "En esta clase eliges caja, esfera, bisel y extensible.",
+      "Arma tu Seiko Mod GMT o Submariner en Tijuana pieza por pieza: caja, esfera, bisel y extensible. Automático NH34 o NH35, armado a mano por Leo y entrega en persona.",
+    waMessage: "Hola Decants Leo. Quiero armar un Mod GMT o Submariner. ¿Me ayudan a elegir las piezas?",
+    intro: "Eliges si lo quieres GMT, con aguja GMT, o Submariner, sin ella; y luego caja, esfera, bisel y extensible.",
   },
   nautilus: {
     slug: "nautilus",
@@ -114,9 +114,10 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
   const hasCrono = cls === "santos";
   const isDayDate = cls === "daydate";
   const isDaytona = cls === "daytona";
+  const isGmt = cls === "gmt";
   const comboText = combos.toLocaleString("es-MX");
   const others = (Object.keys(STYLE_PAGES) as ClassId[]).filter((id) => id !== cls);
-  const styleName = cls === "gmt" ? "GMT" : `estilo ${page.crumb.replace("Estilo ", "")}`;
+  const styleName = cls === "gmt" ? "GMT o Submariner" : `estilo ${page.crumb.replace("Estilo ", "")}`;
 
   const faqs = [
     {
@@ -127,7 +128,9 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
           ? "Los Mods estilo Day-Date usan movimiento japonés automático Miyota 8285, que marca el día de la semana y la fecha."
           : isDaytona
             ? "Los Mods estilo Daytona usan movimiento japonés VK63 mecacuarzo: funciona con pila y el cronógrafo es de accionamiento mecánico."
-            : "Todos los Mods de esta clase usan movimiento japonés automático NH35.",
+            : isGmt
+              ? "Los GMT usan movimiento japonés automático NH34, que mueve la aguja GMT. Los Submariner no llevan esa aguja y usan movimiento japonés automático NH35."
+              : "Todos los Mods de esta clase usan movimiento japonés automático NH35.",
     },
     {
       q: "¿Puedo combinar cualquier pieza?",
@@ -181,7 +184,7 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
           </nav>
           <h1>{page.h1}</h1>
           <p>
-            Leo arma cada reloj a mano en Tijuana, {hasCrono ? "con movimiento automático NH35 o cronógrafo VK63 mecacuarzo" : isDayDate ? "sobre movimiento automático Miyota 8285" : isDaytona ? "con cronógrafo VK63 mecacuarzo" : "sobre movimiento automático NH35"}. Es un
+            Leo arma cada reloj a mano en Tijuana, {hasCrono ? "con movimiento automático NH35 o cronógrafo VK63 mecacuarzo" : isDayDate ? "sobre movimiento automático Miyota 8285" : isDaytona ? "con cronógrafo VK63 mecacuarzo" : isGmt ? "con movimiento automático NH34 (GMT) o NH35 (Submariner)" : "sobre movimiento automático NH35"}. Es un
             Mod {styleName}: una pieza personalizada, inspirada en ese estilo, sin afiliación con la
             marca que lo inspira.
           </p>

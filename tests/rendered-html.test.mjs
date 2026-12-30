@@ -79,7 +79,7 @@ test("keeps licensed audio, catalog assets, and disclosure copy in source", asyn
 });
 
 const STYLE_PAGES = [
-  ["gmt", "Mod GMT en Tijuana"],
+  ["gmt", "Mod GMT y Submariner en Tijuana"],
   ["nautilus", "Mod estilo Nautilus en Tijuana"],
   ["santos", "Mod estilo Santos en Tijuana"],
   ["daytona", "Mod estilo Daytona en Tijuana"],
@@ -320,4 +320,14 @@ test("Daytona: cronógrafo VK63, sin menciones a NH35", async () => {
   const html = await (await render("/daytona")).text();
   assert.match(html, /VK63 mecacuarzo/);
   assert.doesNotMatch(html.slice(html.indexOf("<main")), /NH35/);
+});
+
+test("GMT / Submariner: versiones, biseles combinables y enlaces anteriores", async () => {
+  const og = async (q) => /api\/og\?arma=/.test(await (await render(`/gmt?arma=${q}`)).text());
+  assert.equal(await og("gmt.gmt-02.gmt-02.gmt-02.gmt-02"), true, "enlace anterior");
+  assert.equal(await og("gmt.gmt-12.sub-10.sub-05.gmt-12"), true, "Submariner");
+  assert.equal(await og("gmt.gmt-02.sub-01.gmt-03.gmt-02"), true, "Submariner con bisel de 24 h");
+  const html = (await (await render("/gmt")).text()).replace(/<!-- -->/g, "");
+  assert.match(html, /31,680 combinaciones/);
+  assert.match(html, /NH34/);
 });

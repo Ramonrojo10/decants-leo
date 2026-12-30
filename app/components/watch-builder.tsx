@@ -11,12 +11,15 @@ import {
   decodeBuild,
   defaultBuild,
   encodeBuild,
+  GMT_VERSIONS,
+  gmtVersionOf,
   layersOf,
   movementInfoOf,
   noteOf,
   optionOf,
   optionsFor,
   thumbOf,
+  withGmtVersion,
   withPart,
   type Build,
   type ClassId,
@@ -149,7 +152,8 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
     counted.current.summary = true;
     track("armador_resumen");
   }, [active, SUMMARY]);
-  const className = CLASSES.find((c) => c.id === build.cls)!.name;
+  const version = build.cls === "gmt" ? gmtVersionOf(build) : null;
+  const className = version ? GMT_VERSIONS.find((v) => v.id === version)!.label : CLASSES.find((c) => c.id === build.cls)!.name;
 
   // Elegir una pieza no cambia de paso: solo se avanza con "Siguiente" o tocando el paso (lo pidió Leo).
   const choose = (step: StepId, id: string) => {
@@ -258,6 +262,27 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
           </button>
         ))}
       </div>
+
+      {version && (
+        <div className="builder-version" role="radiogroup" aria-label="Versión">
+          {GMT_VERSIONS.map((v) => (
+            <button
+              key={v.id}
+              role="radio"
+              aria-checked={version === v.id}
+              className={version === v.id ? "is-active" : ""}
+              onClick={() => {
+                countStart();
+                setBuild((current) => withGmtVersion(current, v.id));
+                setLastChanged("dial");
+              }}
+            >
+              <b>{v.label}</b>
+              <span>{v.detail}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="builder-body">
         <div
