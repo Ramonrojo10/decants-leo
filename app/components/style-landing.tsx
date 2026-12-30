@@ -120,7 +120,7 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
     {
       q: "¿Qué movimiento usa?",
       a: hasCrono
-        ? "Los Mods estilo Santos usan movimiento japonés automático NH35. Las versiones cronógrafo usan un movimiento japonés VK de cuarzo, que lleva pila."
+        ? "Los Mods estilo Santos usan movimiento japonés automático NH35. Las versiones cronógrafo usan movimiento japonés VK63 mecacuarzo: funciona con pila y el cronógrafo es de accionamiento mecánico."
         : "Todos los Mods de esta clase usan movimiento japonés automático NH35.",
     },
     {
@@ -175,7 +175,7 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
           </nav>
           <h1>{page.h1}</h1>
           <p>
-            Leo arma cada reloj a mano en Tijuana, {hasCrono ? "con movimiento automático NH35 o cronógrafo VK de cuarzo" : "sobre movimiento automático NH35"}. Es un
+            Leo arma cada reloj a mano en Tijuana, {hasCrono ? "con movimiento automático NH35 o cronógrafo VK63 mecacuarzo" : "sobre movimiento automático NH35"}. Es un
             Mod {styleName}: una pieza personalizada, inspirada en ese estilo, sin afiliación con la
             marca que lo inspira.
           </p>

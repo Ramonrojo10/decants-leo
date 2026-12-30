@@ -12,7 +12,7 @@
 export type ClassId = "gmt" | "nautilus" | "santos" | "daytona" | "daydate";
 export type StepId = "case" | "dial" | "bezel" | "bracelet" | "strap";
 
-/** NH35 automático (el normal) o cronógrafo VK de cuarzo. */
+/** NH35 automático (el normal) o cronógrafo VK63 mecacuarzo. */
 export type Movement = "nh35" | "vk";
 
 export type PartOption = {
@@ -39,7 +39,7 @@ export const FAMILY = {
 
 export const MOVEMENTS: Record<Movement, { family: string; spec: string }> = {
   nh35: { family: FAMILY.name, spec: "Japonés NH35 automático" },
-  vk: { family: "Mod · cronógrafo japonés VK", spec: "Cronógrafo japonés VK de cuarzo (usa pila)" },
+  vk: { family: "Mod · cronógrafo japonés VK63", spec: "Japonés VK63 mecacuarzo, cronógrafo (usa pila)" },
 };
 
 /** En Santos hay variantes de color dibujadas sobre las piezas de Leo. */
@@ -65,7 +65,7 @@ const opt = (cls: ClassId, id: string, name: string): PartOption => ({
 const list = (cls: ClassId, items: [string, string][]) => items.map(([id, name]) => opt(cls, id, name));
 
 const crono = (cls: ClassId, items: [string, string][]): PartOption[] =>
-  items.map(([id, name]) => ({ id, name, detail: "Cronógrafo VK de cuarzo · caja y esfera de cronógrafo van juntas", movement: "vk" }));
+  items.map(([id, name]) => ({ id, name, detail: "Cronógrafo VK63 mecacuarzo · caja y esfera de cronógrafo van juntas", movement: "vk" }));
 
 export const STEPS: Record<ClassId, Step[]> = {
   gmt: [
