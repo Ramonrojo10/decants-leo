@@ -1974,3 +1974,8 @@ a {
     padding: 0 13px;
   }
 }
+
+/* Con la imagen del reloj ya generada, el escenario deja de ir fijo para no taparla. */
+@media (max-width: 900px) {
+  .builder.has-render .builder-stage { position: relative; top: auto; }
+}

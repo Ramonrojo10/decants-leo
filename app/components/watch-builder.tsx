@@ -33,6 +33,8 @@ type RenderState =
   | { status: "idle" }
   | { status: "loading" }
   | { status: "done"; imageUrl: string; key: string }
+  /** La IA no respondió: se muestra el reloj armado con sus piezas. */
+  | { status: "fallback"; imageUrl: string; key: string }
   | { status: "error"; message: string };
 
 /** Junta las capas reales en una sola imagen (recorte de 1000 x 1000 centrado en la esfera). */
@@ -202,8 +204,16 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
   const requestRender = async () => {
     const key = encodeBuild(build);
     setRender({ status: "loading" });
+    let image: string;
     try {
-      const image = await composeImage(build);
+      image = await composeImage(build);
+    } catch {
+      setRender({ status: "error", message: "No se pudo generar la vista. Intenta de nuevo." });
+      return;
+    }
+    // Si la foto realista falla (saldo, conexión, espera), el cliente igual ve su reloj armado.
+    const fallback = () => setRender({ status: "fallback", imageUrl: image, key });
+    try {
       const response = await fetch("/api/render", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -219,27 +229,30 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
           image,
         }),
       });
-      if (response.status === 404 || response.status === 501) {
-        setRender({ status: "error", message: "La vista realista todavía no está conectada al servidor." });
-        return;
-      }
-      const data = (await response.json().catch(() => null)) as { imageUrl?: string; error?: string } | null;
-      if (!response.ok || !data?.imageUrl) {
-        setRender({ status: "error", message: data?.error ?? "No se pudo generar la vista. Intenta de nuevo." });
-        return;
-      }
+      const data = (await response.json().catch(() => null)) as { imageUrl?: string } | null;
+      if (!response.ok || !data?.imageUrl) return fallback();
       setRender({ status: "done", imageUrl: data.imageUrl, key });
     } catch {
-      setRender({ status: "error", message: "No se pudo generar la vista. Intenta de nuevo." });
+      fallback();
     }
   };
 
   const step = steps[active];
   const layers = layersOf(build);
-  const renderIsCurrent = render.status === "done" && render.key === encodeBuild(build);
+  const renderIsCurrent = (render.status === "done" || render.status === "fallback") && render.key === encodeBuild(build);
+  const showsRender = renderIsCurrent && active === SUMMARY;
+
+  // En móvil el escenario fijo taparía la imagen: se suelta y se lleva la vista a ella.
+  const renderRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!showsRender || !window.matchMedia("(max-width: 900px)").matches) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const el = renderRef.current;
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 92, behavior: reduce ? "auto" : "smooth" });
+  }, [showsRender]);
 
   return (
-    <section className="builder" id="arma" aria-labelledby="arma-title">
+    <section className={`builder ${showsRender ? "has-render" : ""}`} id="arma" aria-labelledby="arma-title">
       <div className="builder-head">
         <h2 id="arma-title">Arma tu Mod</h2>
         <p>
@@ -413,11 +426,18 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
                 </div>
               </dl>
 
-              <div className="builder-render">
-                {renderIsCurrent && render.status === "done" ? (
+              <div className="builder-render" ref={renderRef}>
+                {renderIsCurrent && (render.status === "done" || render.status === "fallback") ? (
                   <figure>
-                    <img src={render.imageUrl} alt="Vista realista de tu reloj" />
-                    <figcaption>Vista realista generada con IA a partir de tus piezas. Leo confirma el resultado final.</figcaption>
+                    <img
+                      src={render.imageUrl}
+                      alt={render.status === "done" ? "Vista realista de tu reloj" : "Tu reloj armado"}
+                    />
+                    <figcaption>
+                      {render.status === "done"
+                        ? "Vista realista generada con IA a partir de tus piezas. Leo confirma el resultado final."
+                        : "Así queda tu reloj con las piezas que elegiste. La foto realista no está disponible por ahora; envíaselo a Leo y te confirma el resultado final."}
+                    </figcaption>
                   </figure>
                 ) : (
                   <button className="btn btn--line" onClick={requestRender} disabled={render.status === "loading"}>
