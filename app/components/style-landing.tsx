@@ -4,7 +4,7 @@ import { StoreProvider } from "./store";
 import { VisitTracker } from "./visit-tracker";
 import { WatchBuilder } from "./watch-builder";
 import { ArrowUpRight, WhatsApp } from "./icons";
-import { STEPS, type ClassId } from "../data/builder";
+import { STEPS, combosOf, type ClassId } from "../data/builder";
 import { SITE_URL, whatsappLink } from "../lib/site";
 import { withSharedBuild } from "../lib/share-meta";
 
@@ -41,7 +41,7 @@ export const STYLE_PAGES: Record<
     crumb: "Estilo Santos",
     title: "Seiko Mod estilo Santos en Tijuana",
     description:
-      "Arma tu Seiko Mod estilo Santos en Tijuana pieza por pieza: caja, esfera y correa. Movimiento NH35, armado a mano por Leo y entrega en persona.",
+      "Arma tu Seiko Mod estilo Santos en Tijuana pieza por pieza: caja, esfera y correa. Automático NH35 o cronógrafo, armado a mano por Leo y entrega en persona.",
     waMessage: "Hola Decants Leo. Quiero armar un Mod estilo Santos. ¿Me ayudan a elegir las piezas?",
     intro: "En esta clase eliges caja, esfera y correa o extensible.",
   },
@@ -110,7 +110,8 @@ export async function generateStyleMetadata(cls: ClassId, searchParams: Promise<
 export function StyleLanding({ cls }: { cls: ClassId }) {
   const page = STYLE_PAGES[cls];
   const steps = STEPS[cls];
-  const combos = steps.reduce((total, s) => total * s.options.length, 1);
+  const combos = combosOf(cls);
+  const hasCrono = cls === "santos";
   const comboText = combos.toLocaleString("es-MX");
   const others = (Object.keys(STYLE_PAGES) as ClassId[]).filter((id) => id !== cls);
   const styleName = cls === "gmt" ? "GMT" : `estilo ${page.crumb.replace("Estilo ", "")}`;
@@ -118,11 +119,15 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
   const faqs = [
     {
       q: "¿Qué movimiento usa?",
-      a: "Todos los Mods de Leo usan movimiento japonés automático NH35.",
+      a: hasCrono
+        ? "Los Mods estilo Santos usan movimiento japonés automático NH35. Las versiones cronógrafo usan un movimiento japonés VK de cuarzo, que lleva pila."
+        : "Todos los Mods de esta clase usan movimiento japonés automático NH35.",
     },
     {
       q: "¿Puedo combinar cualquier pieza?",
-      a: `Sí. Todas las piezas de la clase ${page.crumb.replace("Estilo ", "")} son combinables entre sí: hay ${comboText} combinaciones posibles.`,
+      a: hasCrono
+        ? `Sí. Todas las correas les quedan a todas las cajas. Solo las cajas de cronógrafo van con esfera de cronógrafo. Hay ${comboText} combinaciones posibles.`
+        : `Sí. Todas las piezas de la clase ${page.crumb.replace("Estilo ", "")} son combinables entre sí: hay ${comboText} combinaciones posibles.`,
     },
     {
       q: "¿Cómo pido el mío?",
@@ -170,12 +175,12 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
           </nav>
           <h1>{page.h1}</h1>
           <p>
-            Leo arma cada reloj a mano en Tijuana, sobre movimiento automático NH35. Es un
+            Leo arma cada reloj a mano en Tijuana, {hasCrono ? "con movimiento automático NH35 o cronógrafo VK de cuarzo" : "sobre movimiento automático NH35"}. Es un
             Mod {styleName}: una pieza personalizada, inspirada en ese estilo, sin afiliación con la
             marca que lo inspira.
           </p>
           <p>
-            Todas las piezas de la clase son combinables. {page.intro} Leo confirma componentes y
+            {hasCrono ? "Las correas les quedan a todas las cajas." : "Todas las piezas de la clase son combinables."} {page.intro} Leo confirma componentes y
             precio por WhatsApp antes de empezar, y la entrega es en persona en Tijuana.
           </p>
         </section>

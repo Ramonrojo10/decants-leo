@@ -6,14 +6,18 @@ import { useEffect, useRef, useState } from "react";
 import {
   CLASSES,
   DEFAULT_PARTS,
-  FAMILY,
+  MOVEMENTS,
   STEPS,
   decodeBuild,
   defaultBuild,
   encodeBuild,
   layersOf,
+  movementOf,
+  noteOf,
   optionOf,
+  optionsFor,
   thumbOf,
+  withPart,
   type Build,
   type ClassId,
   type StepId,
@@ -150,7 +154,7 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
   // Elegir una pieza no cambia de paso: solo se avanza con "Siguiente" o tocando el paso (lo pidió Leo).
   const choose = (step: StepId, id: string) => {
     countStart();
-    setBuild((current) => ({ ...current, parts: { ...current.parts, [step]: id } }));
+    setBuild((current) => withPart(current, step, id));
     setLastChanged(step);
   };
 
@@ -171,7 +175,11 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
     return url.toString();
   };
 
-  const summaryLines = steps.map((s) => `${s.label}: ${optionOf(build.cls, s.id, build.parts[s.id]!).name}`);
+  const movement = MOVEMENTS[movementOf(build)];
+  const summaryLines = [
+    ...steps.map((s) => `${s.label}: ${optionOf(build.cls, s.id, build.parts[s.id]!).name}`),
+    `Movimiento: ${movement.spec}`,
+  ];
   const sendLink = () =>
     whatsappLink(
       `Hola Decants Leo. Quiero armar este Mod (${className}):\n${summaryLines.join(
@@ -234,7 +242,7 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
           Elige cada pieza y mira cómo queda. Leo lo arma a mano y te confirma componentes y
           precio antes de empezar.
         </p>
-        <p className="builder-proto">{FAMILY.note}</p>
+        <p className="builder-proto">{noteOf(build.cls)}</p>
       </div>
 
       <div className="builder-class" role="radiogroup" aria-label="Clase de reloj">
@@ -272,8 +280,8 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
             </div>
           </div>
           <p className="builder-family">
-            {className} · {FAMILY.name}
-            <span>{FAMILY.note}</span>
+            {className} · {movement.family}
+            <span>{noteOf(build.cls)}</span>
           </p>
         </div>
 
@@ -309,7 +317,7 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
             <div className="builder-options" key={step.id}>
               <h3>{step.question}</h3>
               <div className="option-grid" role="radiogroup" aria-label={step.label}>
-                {step.options.map((option) => {
+                {optionsFor(build, step).map((option) => {
                   const selected = build.parts[step.id] === option.id;
                   return (
                     <button
@@ -322,7 +330,7 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
                     >
                       <span className={`option-thumb option-thumb--${step.id}`}>
                         {step.id === "case" && (
-                          <img src={thumbOf(build.cls, "dial", DEFAULT_PARTS[build.cls].dial!)} alt="" loading="lazy" decoding="async" />
+                          <img src={thumbOf(build.cls, "dial", withPart({ cls: build.cls, parts: DEFAULT_PARTS[build.cls] }, "case", option.id).parts.dial!)} alt="" loading="lazy" decoding="async" />
                         )}
                         <img src={thumbOf(build.cls, step.id, option.id)} alt="" loading="lazy" decoding="async" />
                       </span>
@@ -369,7 +377,7 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
                 ))}
                 <div>
                   <dt>Movimiento</dt>
-                  <dd>Japonés NH35 automático</dd>
+                  <dd>{movement.spec}</dd>
                 </div>
                 <div>
                   <dt>Precio</dt>

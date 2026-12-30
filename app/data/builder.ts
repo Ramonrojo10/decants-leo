@@ -5,16 +5,22 @@
  * Cada capa de public/builder/leo/<clase> es una pieza real con el fondo
  * quitado, en el mismo lienzo de 1000 x 2000 px (1000 px = 48 mm, centro de la
  * esfera en 500,1000), así que se apilan sin desplazamientos.
- * Se generan con scripts/builder/export_leo_parts.py.
+ * Se generan con scripts/builder/export_leo_parts.py. Las variantes santos-17 en adelante
+ * salen de esas mismas capas con scripts/builder/santos_variants.py.
  */
 
 export type ClassId = "gmt" | "nautilus" | "santos" | "daytona" | "daydate";
 export type StepId = "case" | "dial" | "bezel" | "bracelet" | "strap";
 
+/** NH35 automático (el normal) o cronógrafo VK de cuarzo. */
+export type Movement = "nh35" | "vk";
+
 export type PartOption = {
   id: string;
   name: string;
   detail: string;
+  /** Solo en cajas y esferas de cronógrafo; sin valor = NH35. */
+  movement?: Movement;
 };
 
 export type Step = {
@@ -31,6 +37,14 @@ export const FAMILY = {
   note: "Piezas reales de Leo · todas combinables dentro de su clase",
 };
 
+export const MOVEMENTS: Record<Movement, { family: string; spec: string }> = {
+  nh35: { family: FAMILY.name, spec: "Japonés NH35 automático" },
+  vk: { family: "Mod · cronógrafo japonés VK", spec: "Cronógrafo japonés VK de cuarzo (usa pila)" },
+};
+
+/** En Santos hay variantes de color dibujadas sobre las piezas de Leo. */
+export const noteOf = (cls: ClassId) => (cls === "santos" ? "Vista ilustrativa · Leo confirma cada pieza" : FAMILY.note);
+
 export const CLASSES: { id: ClassId; label: string; name: string }[] = [
   { id: "gmt", label: "GMT", name: "Clase GMT" },
   { id: "nautilus", label: "Nautilus", name: "Clase Nautilus" },
@@ -45,6 +59,9 @@ const opt = (cls: ClassId, id: string, name: string): PartOption => ({
   detail: `Pieza de Leo · compatible con toda la clase ${CLASSES.find((c) => c.id === cls)!.label}`,
 });
 const list = (cls: ClassId, items: [string, string][]) => items.map(([id, name]) => opt(cls, id, name));
+
+const crono = (cls: ClassId, items: [string, string][]): PartOption[] =>
+  items.map(([id, name]) => ({ id, name, detail: "Cronógrafo VK de cuarzo · caja y esfera de cronógrafo van juntas", movement: "vk" }));
 
 export const STEPS: Record<ClassId, Step[]> = {
   gmt: [
@@ -161,25 +178,40 @@ export const STEPS: Record<ClassId, Step[]> = {
       id: "case",
       label: "Caja",
       question: "¿Con qué caja empezamos?",
-      options: list("santos", [
-        ["santos-08", "Acero"],
-        ["santos-05", "Acero bisel negro"],
-        ["santos-12", "Bicolor oro amarillo"],
-        ["santos-16", "Negro PVD"],
-      ]),
+      options: [
+        ...list("santos", [
+          ["santos-08", "Acero"],
+          ["santos-05", "Acero bisel negro"],
+          ["santos-17", "Acero bisel azul"],
+          ["santos-12", "Bicolor oro amarillo"],
+          ["santos-19", "Bicolor oro rosa"],
+          ["santos-18", "Oro rosa"],
+          ["santos-16", "Negro PVD"],
+        ]),
+        ...crono("santos", [
+          ["santos-22", "Cronógrafo · acero bisel negro"],
+          ["santos-21", "Cronógrafo · bicolor oro amarillo"],
+          ["santos-20", "Cronógrafo · negro PVD"],
+        ]),
+      ],
     },
     {
       id: "dial",
       label: "Esfera",
       question: "¿Qué esfera?",
-      options: list("santos", [
+      options: [
+        ...list("santos", [
         ["santos-08", "Azul"],
+        ["santos-19", "Azul a rayas, fecha a las 6"],
         ["santos-02", "Negra"],
         ["santos-01", "Café degradado"],
         ["santos-11", "Verde"],
         ["santos-10", "Roja con fecha"],
+        ["santos-21", "Gris degradado, fecha a las 6"],
         ["santos-15", "Blanca clásica"],
+        ["santos-20", "Blanca, fecha a las 6"],
         ["santos-09", "Blanca guilloché con fecha"],
+        ["santos-17", "Blanca arábiga"],
         ["santos-13", "Azul arábiga"],
         ["santos-16", "Arena arábiga"],
         ["santos-07", "Skeleton"],
@@ -187,7 +219,13 @@ export const STEPS: Record<ClassId, Step[]> = {
         ["santos-14", "Time Is Money negra"],
         ["santos-04", "The World Is Yours"],
         ["santos-05", "Fuck 9,5"],
-      ]),
+        ["santos-18", "Fuck 9,5 negra"],
+        ]),
+        ...crono("santos", [
+          ["santos-22", "Cronógrafo plateada"],
+          ["santos-23", "Cronógrafo plateada, aros dorados"],
+        ]),
+      ],
     },
     {
       id: "strap",
@@ -195,6 +233,10 @@ export const STEPS: Record<ClassId, Step[]> = {
       question: "¿Y la correa?",
       options: list("santos", [
         ["santos-08", "Extensible acero"],
+        ["santos-17", "Extensible acero, tornillos azules"],
+        ["santos-20", "Extensible bicolor oro amarillo"],
+        ["santos-19", "Extensible bicolor oro rosa"],
+        ["santos-18", "Extensible oro rosa"],
         ["santos-16", "Extensible negro PVD"],
         ["santos-09", "Piel azul"],
         ["santos-12", "Piel café"],
@@ -306,6 +348,35 @@ export function optionOf(cls: ClassId, step: StepId, id: string) {
   return STEPS[cls].find((s) => s.id === step)!.options.find((o) => o.id === id)!;
 }
 
+/** La caja manda: define si el reloj es automático o cronógrafo. */
+export const movementOf = (build: Build): Movement => optionOf(build.cls, "case", build.parts.case!).movement ?? "nh35";
+
+/** Opciones de un paso; la esfera se limita a las del mismo movimiento que la caja. */
+export function optionsFor(build: Build, step: Step) {
+  if (step.id !== "dial") return step.options;
+  const movement = movementOf(build);
+  return step.options.filter((o) => (o.movement ?? "nh35") === movement);
+}
+
+/** Cambia una pieza; si la caja nueva usa otro movimiento, pone una esfera que sí le queda. */
+export function withPart(build: Build, step: StepId, id: string): Build {
+  const next: Build = { ...build, parts: { ...build.parts, [step]: id } };
+  const dials = optionsFor(next, STEPS[next.cls].find((s) => s.id === "dial")!);
+  if (!dials.some((o) => o.id === next.parts.dial)) next.parts.dial = dials[0].id;
+  return next;
+}
+
+export function combosOf(cls: ClassId) {
+  const steps = STEPS[cls];
+  const per = (movement: Movement) =>
+    steps.reduce(
+      (total, s) =>
+        total * (s.id === "case" || s.id === "dial" ? s.options.filter((o) => (o.movement ?? "nh35") === movement) : s.options).length,
+      1,
+    );
+  return per("nh35") + per("vk");
+}
+
 export function encodeBuild(build: Build) {
   return [build.cls, ...STEPS[build.cls].map((s) => build.parts[s.id])].join(".");
 }
@@ -321,7 +392,9 @@ export function decodeBuild(value: string | null): Build | null {
     if (!step.options.some((o) => o.id === ids[i])) return null;
     parts[step.id] = ids[i];
   }
-  return { cls, parts };
+  const build: Build = { cls, parts };
+  const dial = optionsFor(build, steps.find((s) => s.id === "dial")!);
+  return dial.some((o) => o.id === parts.dial) ? build : null;
 }
 
 export type Layer = { slot: string; src: string };

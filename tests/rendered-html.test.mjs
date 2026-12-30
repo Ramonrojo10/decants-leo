@@ -296,3 +296,14 @@ test("the storefront splits ready stock from watches already made, and shows her
   assert.match(intro, /href="#stock"/);
   await Promise.all(["pc/0001", "pc/0193", "cel/0001", "cel/0097"].map((n) => access(new URL(`../public/hero/${n}.webp`, import.meta.url))));
 });
+
+test("Santos: cronógrafos VK en la misma clase y enlaces anteriores intactos", async () => {
+  const og = async (path) => /api\/og\?arma=/.test(await (await render(path)).text());
+  assert.equal(await og("/santos?arma=santos.santos-08.santos-08.santos-08"), true, "enlace anterior");
+  assert.equal(await og("/santos?arma=santos.santos-21.santos-23.santos-20"), true, "cronógrafo completo");
+  assert.equal(await og("/santos?arma=santos.santos-21.santos-08.santos-20"), false, "caja crono con esfera automática");
+  assert.equal(await og("/santos?arma=santos.santos-08.santos-22.santos-08"), false, "caja automática con esfera crono");
+  const html = (await (await render("/santos")).text()).replace(/<!-- -->/g, "");
+  assert.match(html, /1,251 combinaciones/);
+  assert.match(html, /VK de cuarzo/);
+});
