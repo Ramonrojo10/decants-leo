@@ -315,3 +315,9 @@ test("Day-Date: piezas nuevas combinables", async () => {
   assert.match(html, /Miyota 8285 automático \(día y fecha\)|automático Miyota 8285/);
   assert.doesNotMatch(html.slice(html.indexOf("<main")), /NH35/);
 });
+
+test("Daytona: cronógrafo VK63, sin menciones a NH35", async () => {
+  const html = await (await render("/daytona")).text();
+  assert.match(html, /VK63 mecacuarzo/);
+  assert.doesNotMatch(html.slice(html.indexOf("<main")), /NH35/);
+});
