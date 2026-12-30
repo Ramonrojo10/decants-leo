@@ -71,24 +71,40 @@ bz = bezel_mask(lum(c), a)
 save("case-santos-17", mix(c, gmap(lum(c) * 1.35 + 14, BLUE), soft(bz, 0.8)), a)  # bisel azul
 
 
-def pushers(src, dst, stops):
-    """Caja de cronógrafo: la misma caja con pulsadores a las 2 y a las 4, detrás de la caja."""
+def pushers(src, dst, stops, core, crown=None):
+    """Caja de cronógrafo: pulsadores alargados y curvos, pegados al costado, arriba y abajo de la corona.
+
+    core: brillo del centro del pulsador (bajo = reflejo oscuro pulido).
+    """
     c, a = load(src)
+    if crown:  # corona del color de los pulsadores, sin tocar la gema azul
+        neutral = 1 - np.clip((c[..., 2] - c[..., 0] - 18) / 20, 0, 1)
+        zone = soft((XX > 848) & (YY > 938) & (YY < 1068), 1.2)
+        tone = gmap(lum(c) * 1.02, crown)
+        c = mix(c, tone, zone * neutral)
+    edge = np.array([np.where(r > 128)[0].max() if (r > 128).any() else 0 for r in a], np.float32)
+    edge = ndi.gaussian_filter1d(edge, 5)
     lay = np.zeros((2000, 1000, 4), np.float32)
-    for y0, y1, tilt in ((792, 872, 0.12), (1128, 1208, -0.12)):
-        xl, xr = 850.0, 934.0
-        x = XX
-        y = YY + tilt * (x - 890) * -1
-        r = 9
-        dx = np.maximum(np.maximum(xl + r - x, x - (xr - r)), 0)
-        dy = np.maximum(np.maximum(y0 + r - y, y - (y1 - r)), 0)
-        m = np.clip(r + 0.5 - np.hypot(dx, dy), 0, 1)
-        t = (y - y0) / (y1 - y0)
-        L = 95 + 125 * np.exp(-(((t - 0.3) / 0.2) ** 2)) - 55 * np.clip(t - 0.62, 0, 1) * 2
-        L = np.where(x > xr - 11, L * 0.72, L)
-        L = np.where(np.abs(x - (xr - 12)) < 1.5, 35, L)
-        L = L * np.clip(np.minimum(np.minimum(y - y0, y1 - y), xr - x) / 4, 0.35, 1)
-        col = gmap(L, stops)
+    for y0, y1, up in ((738.0, 890.0, True), (1118.0, 1270.0, False)):
+        t = np.clip((YY - y0) / (y1 - y0), 0, 1)
+        t = t if up else 1 - t  # t = 1 junto a la guarda de la corona
+        q = np.power(t, 1.12)
+        w = 36 * np.power(np.clip(1 - np.abs(2 * q - 1) ** 2.7, 0, 1), 0.8)
+        # línea base recta: el costado de la caja, sin seguir el hombro ni la guarda de la corona
+        base = float(np.median(edge[790:830])) + 1
+        m = np.clip((base + w - XX) + 0.5, 0, 1) * (XX > base - 16) * (YY >= y0) * (YY <= y1)
+        # cara superior plana y bisel pulido exterior, separados por una arista brillante
+        cut = np.maximum(w - 11, w * 0.5)
+        x = XX - base
+        flat = core * (1.12 - 0.35 * np.clip(x / np.maximum(cut, 1), 0, 1))
+        flat = flat + 80 * np.exp(-(((t - 0.24 - x * 0.004) / 0.07) ** 2)) + 34 * np.exp(-(((t - 0.80) / 0.05) ** 2))
+        bevel = np.interp(np.clip((x - cut) / np.maximum(w - cut, 1), 0, 1), [0, 0.35, 1], [205, 120, 48])
+        bevel = bevel * (1.12 - 0.5 * np.abs(t - 0.35))
+        body = np.where(x < cut, flat, bevel)
+        body = np.where(np.abs(x - cut) < 1.1, 235, body)
+        body = np.where(x < 3.2, 16 + np.clip(x, 0, 3.2) * 14, body)
+        body = ndi.gaussian_filter(body, 0.7) * np.clip(np.minimum(t, 1 - t) / 0.035, 0.4, 1)
+        col = gmap(np.clip(body, 0, 255), stops)
         lay[..., :3] = lay[..., :3] * (1 - m[..., None]) + col * m[..., None]
         lay[..., 3] = np.maximum(lay[..., 3], m * 255)
     af, ab = a / 255, lay[..., 3] / 255
@@ -97,11 +113,11 @@ def pushers(src, dst, stops):
     save(dst, rgb, out * 255)
 
 
-STEEL = [(0, (8, 9, 10)), (255, (245, 247, 249))]
-PVD = [(0, (4, 4, 5)), (255, (108, 110, 114))]
-pushers("case-santos-16", "case-santos-20", PVD)
-pushers("case-santos-12", "case-santos-21", GOLD)
-pushers("case-santos-05", "case-santos-22", STEEL)
+STEEL = [(0, (6, 7, 8)), (255, (246, 248, 250))]
+PVD = [(0, (2, 2, 3)), (120, (30, 31, 33)), (255, (150, 152, 156))]
+pushers("case-santos-16", "case-santos-20", PVD, 95)
+pushers("case-santos-12", "case-santos-21", GOLD, 172, crown=GOLD)
+pushers("case-santos-05", "case-santos-22", STEEL, 78)
 
 # ---------- extensibles ----------
 c, a = load("strap-santos-08")
@@ -258,51 +274,103 @@ n16 = n16 * ndi.binary_dilation((ndi.sum(n16 > 0.3, lab, range(n + 1)) > 90)[lab
 o = mix(clean, w, np.clip((1 - outer) + soft(hands, 0.8) + (1 - INNER), 0, 1))
 save("dial-santos-17", mix(o, np.full_like(o, 22), n16), wa)
 
-# cronógrafos plateados, tres subesferas
+# cronógrafos plateados: minutero exterior, tres subesferas con aro y fecha en la de las 6
+INK = (17, 17, 19)
+SANS = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
 bhat = ndi.grey_closing(wl, size=(41, 41)) - wl
 numerals = np.clip((bhat - 50) / 90, 0, 1) * (1 - rrect(332, 832, 668, 1169, 6)) * rrect(255, 765, 744, 1246, 30)
 numerals[:832, :302] = 0  # viñeta de la esquina
 lab, n = ndi.label(numerals > 0.3)
-sizes = ndi.sum(numerals > 0.3, lab, range(n + 1))
-numerals = numerals * ndi.binary_dilation(sizes[lab] > 160, iterations=2)
+numerals = numerals * ndi.binary_dilation((ndi.sum(numerals > 0.3, lab, range(n + 1)) > 160)[lab], iterations=2)
+numerals[950:1052, :] = 0  # III y IX: los tapan las subesferas
+numerals[1150:, 440:560] = 0  # VI: lo tapa la subesfera de abajo
+k = 0.905  # se encogen hacia el centro para dejar sitio al minutero
+numerals = ndi.affine_transform(numerals, [1 / k, 1 / k], offset=[1000 - 1000 / k, 500 - 500 / k], order=1)
 logo = np.clip((215 - wl) / 110, 0, 1) * rrect(428, 878, 572, 916, 2)
+logo = ndi.shift(logo, (-4, 0), order=1)
+
+brush = ndi.gaussian_filter(rng.normal(0, 1, (2000, 1000)), (40, 0.7))
+brush = brush / brush.std() * 2.6
+plate = rrect(350, 850, 650, 1150, 16)
+face = clean - 6 + np.clip(plate, 0, 1)[..., None] * (brush[..., None] + 7)
+rim_hi = np.clip(rrect(348, 848, 652, 1152, 17) - rrect(351, 851, 654, 1154, 16), 0, 1)
+rim_lo = np.clip(rrect(348, 848, 653, 1153, 17) - rrect(346, 846, 650, 1150, 16), 0, 1)
+face = face + rim_hi[..., None] * 16 - rim_lo[..., None] * 52
 
 
-def hand(p, x, y, half, tail=0):
-    """Manecilla azul con filo claro, del centro (500,1000) hacia (x,y)."""
-    n = np.hypot(x - 500, y - 1000)
-    ux, uy = (x - 500) / n, (y - 1000) / n
-    q = lambda d, o: p.p(500 + ux * d - uy * o, 1000 + uy * d + ux * o)
-    for off, col in (((2.5, 3.5), (196, 199, 204)), ((0, 0), None)):
-        sh = lambda pt: (pt[0] + off[0] * S, pt[1] + off[1] * S)
-        a = [q(-tail, 0), q(6, half * 0.6), q(n - 16, half), q(n, 0)]
-        b = [q(-tail, 0), q(6, -half * 0.6), q(n - 16, -half), q(n, 0)]
-        p.d.polygon([sh(v) for v in a], fill=col or (17, 44, 84))
-        p.d.polygon([sh(v) for v in b], fill=col or (40, 88, 140))
+def hand(p, cx, cy, x, y, half, body=True):
+    """Manecilla negra con relleno claro."""
+    n = np.hypot(x - cx, y - cy)
+    ux, uy = (x - cx) / n, (y - cy) / n
+    q = lambda d, o, s=(0, 0): p.p(cx + ux * d - uy * o + s[0], cy + uy * d + ux * o + s[1])
+    tip = half * 2.4
+    shape = lambda g, s=(0, 0): [q(0, -half * 0.45, s), q(n - tip, -half, s), q(n, 0, s), q(n - tip, half, s), q(0, half * 0.45, s)]
+    if body:
+        p.d.polygon(shape(0, (2.5, 3.5)), fill=(176, 178, 182))
+    p.d.polygon(shape(0), fill=INK)
+    a, b, h = n * 0.24, n - tip * 0.95, half * 0.56
+    p.d.polygon([q(a, -h * 0.62), q(b, -h), q(b + tip * 0.52, 0), q(b, h), q(a, h * 0.62)], fill=(246, 247, 244))
 
 
-for name, ring in (("dial-santos-22", (120, 123, 128)), ("dial-santos-23", (196, 150, 62))):
-    o = mix(clean, np.full_like(clean, 20), np.maximum(numerals, logo))
+def subdial(cx, cy, r, ring):
+    d = np.hypot(XX - cx, YY - cy)
+    an = np.arctan2(YY - cy, XX - cx)
+    v = 226 + 17 * np.cos(2 * an - 0.9) + 4.5 * np.sin(d * 2 * np.pi / 4.2)
+    return np.dstack([v, v + 1, v + 2]).astype(np.float32), np.clip(r + 0.5 - d, 0, 1)
+
+
+for name, ring, ring_hi in (("dial-santos-22", (24, 25, 28), (112, 116, 122)), ("dial-santos-23", (178, 138, 62), (238, 210, 146))):
+    o = mix(face, np.full_like(face, 18), np.clip(np.maximum(numerals, logo), 0, 1))
+    subs = ((375, 1000, 72), (625, 1000, 72), (500, 1126, 90))
+    for cx, cy, r in subs:
+        v, m = subdial(cx, cy, r, ring)
+        shade = np.clip(1 - np.abs(np.hypot(XX - cx - 2, YY - cy - 3) - r) / 7, 0, 1) * 34
+        o = mix(o - shade[..., None], v, m)
     p = Pen(o)
-    for cx, cy, labels, ha in ((374, 1010, ("60", "20", "40"), 0.4), (626, 1010, ("24", "8", "16"), 2.3),
-                               (500, 1134, ("60", "20", "40"), 5.2)):
-        p.circle(cx, cy, 63, fill=(238, 239, 241), outline=ring, width=4)
-        for r in range(12, 56, 5):
-            p.circle(cx, cy, r, outline=(222, 224, 227), width=1)
-        for k in range(24):
-            t = k * np.pi / 12
-            r0 = 47 if k % 2 == 0 else 51
-            p.line(cx + r0 * np.sin(t), cy - r0 * np.cos(t), cx + 56 * np.sin(t), cy - 56 * np.cos(t), 1.6, (25, 26, 30))
-        for k, t in enumerate(labels):
-            an = k * 2 * np.pi / 3
-            p.text(cx + 35 * np.sin(an), cy - 35 * np.cos(an), t, 13, (25, 26, 30))
-        p.line(cx - 12 * np.sin(ha), cy + 12 * np.cos(ha), cx + 43 * np.sin(ha), cy - 43 * np.cos(ha), 4, (24, 45, 86))
-        p.circle(cx, cy, 6, fill=(24, 45, 86))
-    hand(p, 375, 919, 7)
-    hand(p, 682, 884, 6)
-    p.line(533, 950, 367, 1207, 2.4, (24, 58, 104))
-    p.line(531, 952, 512, 981, 7, (24, 58, 104))
-    p.circle(500, 1000, 18, fill=(17, 40, 76), outline=(60, 108, 160), width=2)
-    p.circle(500, 1000, 9, fill=(34, 78, 128), outline=(12, 28, 56), width=1.5)
-    p.circle(500, 1000, 3, fill=(200, 208, 216))
+    # minutero exterior sobre un cuadro; bloques en las horas
+    for i in range(60):
+        t = i * np.pi / 30
+        ux, uy = np.sin(t), -np.cos(t)
+        e = 1 / max(abs(ux), abs(uy))
+        c0, c1 = 233 * e, 243 * e
+        if e > 1.24:  # esquinas redondeadas
+            c0, c1 = c0 * 0.955, c1 * 0.955
+        if i % 5 == 0:
+            p.line(500 + ux * (c0 - 1), 1000 + uy * (c0 - 1), 500 + ux * (c1 + 1), 1000 + uy * (c1 + 1), 7, INK)
+            p.line(500 + ux * (c0 + 1.2), 1000 + uy * (c0 + 1.2), 500 + ux * (c1 - 1.2), 1000 + uy * (c1 - 1.2), 3.6, (240, 241, 242))
+        else:
+            p.line(500 + ux * c0, 1000 + uy * c0, 500 + ux * c1, 1000 + uy * c1, 1.5, INK)
+    f = lambda z: ImageFont.truetype(SANS, int(z * S))
+    for cx, cy, r in subs:
+        p.circle(cx, cy, r + 3, outline=ring, width=6)
+        p.circle(cx, cy, r + 0.6, outline=ring_hi, width=1.2)
+        big = r > 80
+        count = 60 if big else 12
+        for i in range(count):
+            t = i * 2 * np.pi / count
+            if big and 26 <= i <= 34:
+                continue
+            r1 = r - 6
+            r0 = r1 - (12 if big and i % 5 == 0 else 7 if big else 9)
+            p.line(cx + r0 * np.sin(t), cy - r0 * np.cos(t), cx + r1 * np.sin(t), cy - r1 * np.cos(t),
+                   (2.4 if i % 5 == 0 else 1.2) if big else 1.8, INK)
+    for x, y, txt, z in ((375, 963, "60", 23), (375, 1039, "30", 23), (625, 963, "24", 23), (625, 1039, "12", 23), (500, 1077, "60", 23)):
+        p.d.text(p.p(x, y), txt, font=f(z), fill=INK, anchor="mm")
+    p.rect(484, 1165, 516, 1209, 2, fill=(196, 198, 202))
+    p.rect(486, 1168, 516, 1209, 1, fill=(247, 247, 245))
+    p.d.text(p.p(501, 1188), "7", font=f(39), fill=INK, anchor="mm")
+    for cx, cy, tx, ty in ((375, 1000, 387, 952), (625, 1000, 650, 1040), (500, 1126, 500, 1062)):
+        hand(p, cx, cy, tx, ty, 5, body=False)
+        p.circle(cx, cy, 8, fill=INK, outline=(70, 72, 76), width=1)
+        p.circle(cx, cy, 2.4, fill=(120, 122, 126))
+    hand(p, 500, 1000, 384, 925, 11)
+    hand(p, 500, 1000, 672, 872, 10)
+    # segundero central del cronógrafo, con contrapeso
+    sx, sy = np.sin(np.radians(262)), -np.cos(np.radians(262))
+    p.line(500 - sx * 62, 1000 - sy * 62, 500 + sx * 222, 1000 + sy * 222, 2.6, INK)
+    p.line(500 - sx * 62, 1000 - sy * 62, 500 - sx * 22, 1000 - sy * 22, 7, INK)
+    p.circle(500 + sx * 150, 1000 + sy * 150, 7.5, fill=(246, 247, 244), outline=INK, width=2.2)
+    p.circle(500, 1000, 19, fill=INK, outline=(74, 76, 80), width=1.5)
+    p.circle(500, 1000, 11, fill=(38, 39, 42), outline=(96, 98, 102), width=1)
+    p.circle(500, 1000, 3.4, fill=(150, 152, 156))
     save(name, p.done(o), wa)
