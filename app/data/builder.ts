@@ -42,8 +42,8 @@ export const MOVEMENTS: Record<Movement, { family: string; spec: string }> = {
   vk: { family: "Mod · cronógrafo japonés VK63", spec: "Japonés VK63 mecacuarzo, cronógrafo (usa pila)" },
 };
 
-/** En Santos hay variantes de color dibujadas sobre las piezas de Leo. */
-export const noteOf = (cls: ClassId) => (cls === "santos" ? "Vista ilustrativa · Leo confirma cada pieza" : FAMILY.note);
+/** En Santos y Day-Date hay variantes de color dibujadas sobre las piezas de Leo. */
+export const noteOf = (cls: ClassId) => (cls === "santos" || cls === "daydate" ? "Vista ilustrativa · Leo confirma cada pieza" : FAMILY.note);
 
 /** Aviso del armador: solo en las clases donde la caja limita las esferas. */
 export const comboNoteOf = (cls: ClassId) =>
@@ -320,7 +320,13 @@ export const STEPS: Record<ClassId, Step[]> = {
       options: list("daydate", [
         ["dd-01", "Azul rey"],
         ["dd-02", "Negra"],
+        ["dd-10", "Negra con oro"],
+        ["dd-09", "Verde"],
+        ["dd-11", "Verde olivo, romanos oro rosa"],
         ["dd-03", "Chocolate"],
+        ["dd-12", "Chocolate, romanos oro rosa"],
+        ["dd-14", "Chocolate, marcadores baguette"],
+        ["dd-13", "Champagne, romanos oro"],
         ["dd-04", "Azul cielo arábiga"],
         ["dd-05", "Gris arábiga"],
         ["dd-06", "Chocolate arábiga"],
@@ -334,6 +340,7 @@ export const STEPS: Record<ClassId, Step[]> = {
       question: "¿Y el extensible?",
       options: list("daydate", [
         ["dd-01", "President acero"],
+        ["dd-09", "President oro amarillo"],
         ["dd-03", "President oro rosa"],
         ["dd-02", "Jubilee acero"],
         ["dd-07", "Jubilee oro amarillo"],

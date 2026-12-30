@@ -307,3 +307,9 @@ test("Santos: cronógrafos VK en la misma clase y enlaces anteriores intactos", 
   assert.match(html, /1,670 combinaciones/);
   assert.match(html, /VK63 mecacuarzo/);
 });
+
+test("Day-Date: piezas nuevas combinables", async () => {
+  const html = (await (await render("/day-date?arma=daydate.dd-07.dd-13.dd-09")).text()).replace(/<!-- -->/g, "");
+  assert.match(html, /api\/og\?arma=daydate\.dd-07\.dd-13\.dd-09/);
+  assert.match(html, /252 combinaciones/);
+});
