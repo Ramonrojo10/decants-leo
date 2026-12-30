@@ -348,3 +348,28 @@ lz = mix(np.clip(wbg * np.interp(YY, [936, 960, 1050, 1066], [0.98, 0.9, 0.93, 1
 lz = mix(lz, solid((150, 153, 158)), np.clip((L - 110) / 90, 0, 1) * (1 - DATE) * 0.55 * (np.hypot((XX - 707.5) / 76, (YY - 1001) / 64) > 0.86))
 o = mix(o, lz, LENS)
 save("dial-gmt-13", mix(M, o, FACE), MA)
+
+# ---------- zurdo: corona a la izquierda y fecha a las 9 ----------
+c, a = load("case-gmt-02")
+save("case-gmt-15", c[:, ::-1], a[:, ::-1])
+sb, sa = load("shadowbezel-gmt-02")
+save("shadowbezel-gmt-15", sb[:, ::-1], sa[:, ::-1])
+lens_m = soft(ndi.maximum_filter((LENS > 0.4).astype(np.float32), 3), 1.0)
+for src, dst in (("dial-gmt-11", "dial-gmt-15"), ("dial-sub-01", "dial-sub-12")):
+    c, a = load(src)
+    lc = lum(c)
+    gr = np.clip((c[..., 1] - c[..., 0] - 14) / 20, 0, 1)
+    out = c.copy()
+    # a las 3: el marcador y el minutero de las 9, en espejo
+    right = soft(rect(626, 926, 786, 1076) * (gr < 0.2) * (minH < 0.05), 5) * (RAD < 283)
+    out = mix(out, c[:, ::-1], right)
+    # a las 9: se quita la barra y se pone la lupa con la fecha (trasladada, no en espejo)
+    bgm = ndi.gaussian_filter(np.where((lc < 60)[..., None], c, 0), (12, 12, 0)) / np.maximum(ndi.gaussian_filter((lc < 60).astype(np.float32), 12), 1e-3)[..., None]
+    out = mix(out, bgm, soft(rect(238, 986, 340, 1044), 1))
+    moved = np.zeros_like(c)
+    mm = np.zeros_like(lc)
+    moved[:, 0:585] = c[:, 415:1000]
+    mm[:, 0:585] = lens_m[:, 415:1000]
+    top = np.maximum(tight, capsule(500, 1000, 413, 951, 14))
+    out = mix(out, moved, mm * (1 - soft(top, 0.5)))
+    save(dst, out, a)

@@ -24,6 +24,8 @@ export type PartOption = {
   detail: string;
   /** Cajas y esferas de cronógrafo (vk) y esferas con aguja GMT (nh34); sin valor = NH35. */
   movement?: Movement;
+  /** Zurdo: corona a la izquierda y fecha a las 9; su caja y su esfera van juntas. */
+  lefty?: boolean;
 };
 
 export type Step = {
@@ -74,6 +76,9 @@ const crono = (cls: ClassId, items: [string, string][]): PartOption[] =>
 const conAgujaGmt = (items: [string, string][]): PartOption[] =>
   list("gmt", items).map((o) => ({ ...o, movement: "nh34" }));
 
+const zurdo = (items: [string, string][], movement?: Movement): PartOption[] =>
+  items.map(([id, name]) => ({ id, name, detail: "Zurdo · su caja y su esfera van juntas", movement, lefty: true }));
+
 export const GMT_VERSIONS: { id: GmtVersion; label: string; detail: string }[] = [
   { id: "gmt", label: "GMT", detail: "Con aguja GMT · NH34" },
   { id: "sub", label: "Submariner", detail: "Sin aguja GMT · NH35" },
@@ -85,14 +90,17 @@ export const STEPS: Record<ClassId, Step[]> = {
       id: "case",
       label: "Caja",
       question: "¿Con qué caja empezamos?",
-      options: list("gmt", [
+      options: [
+        ...list("gmt", [
         ["gmt-02", "Acero"],
         ["gmt-05", "Oro rosa"],
         ["gmt-07", "Bicolor oro rosa"],
         ["gmt-12", "Oro amarillo"],
         ["gmt-13", "Bicolor oro amarillo"],
         ["gmt-14", "Negro PVD"],
-      ]),
+        ]),
+        ...zurdo([["gmt-15", "Acero zurdo · corona a la izquierda"]]),
+      ],
     },
     {
       id: "dial",
@@ -123,6 +131,8 @@ export const STEPS: Record<ClassId, Step[]> = {
           ["sub-09", "Negra · detalles oro rosa"],
           ["sub-10", "Azul · detalles dorados"],
         ]),
+        ...zurdo([["gmt-15", "Zurda negra · aguja GMT verde"]], "nh34"),
+        ...zurdo([["sub-12", "Zurda negra"]]),
       ],
     },
     {
@@ -425,10 +435,12 @@ export const movementOf = (build: Build): Movement => {
 export const gmtVersionOf = (build: Build): GmtVersion => (movementOf(build) === "nh34" ? "gmt" : "sub");
 
 /** Cambia entre GMT y Submariner: conserva caja y extensible, y pone esfera y bisel de esa versión. */
-export const withGmtVersion = (build: Build, version: GmtVersion): Build =>
-  gmtVersionOf(build) === version
-    ? build
-    : { ...build, parts: { ...build.parts, dial: version === "gmt" ? "gmt-02" : "sub-01", bezel: version === "gmt" ? "gmt-02" : "sub-01" } };
+export function withGmtVersion(build: Build, version: GmtVersion): Build {
+  if (gmtVersionOf(build) === version) return build;
+  const bezel = version === "gmt" ? "gmt-02" : "sub-01";
+  // withPart cambia la esfera por la zurda si la caja es zurda
+  return withPart({ ...build, parts: { ...build.parts, bezel } }, "dial", version === "gmt" ? "gmt-02" : "sub-01");
+}
 
 /** Opciones de un paso; la esfera se limita a las del mismo movimiento que la caja. */
 export function optionsFor(build: Build, step: Step) {
@@ -439,7 +451,8 @@ export function optionsFor(build: Build, step: Step) {
   }
   if (step.id !== "dial") return step.options;
   const movement = movementOf(build);
-  return step.options.filter((o) => (o.movement ?? "nh35") === movement);
+  const lefty = Boolean(optionOf(build.cls, "case", build.parts.case!).lefty);
+  return step.options.filter((o) => (o.movement ?? "nh35") === movement && Boolean(o.lefty) === lefty);
 }
 
 /** Cambia una pieza; si la caja nueva usa otro movimiento, pone una esfera que sí le queda. */
@@ -459,7 +472,11 @@ export const movementInfoOf = (build: Build) =>
 
 export function combosOf(cls: ClassId) {
   const steps = STEPS[cls];
-  if (cls === "gmt") return steps.reduce((total, s) => total * s.options.length, 1);
+  if (cls === "gmt") {
+    const by = (lefty: boolean) =>
+      steps.reduce((total, s) => total * (s.id === "case" || s.id === "dial" ? s.options.filter((o) => Boolean(o.lefty) === lefty) : s.options).length, 1);
+    return by(false) + by(true);
+  }
   const per = (movement: Movement) =>
     steps.reduce(
       (total, s) =>

@@ -136,6 +136,8 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
       q: "¿Puedo combinar cualquier pieza?",
       a: hasCrono
         ? `Sí. Solo en los modelos cronógrafo las opciones de carátula son limitadas. Las correas les quedan a todas las cajas. Hay ${comboText} combinaciones posibles.`
+        : isGmt
+          ? `Sí. Cajas, carátulas, biseles y extensibles se combinan entre sí, en GMT y en Submariner. Solo la caja zurda lleva su propia carátula, con la fecha a las 9. Hay ${comboText} combinaciones posibles.`
         : `Sí. Todas las piezas de la clase ${page.crumb.replace("Estilo ", "")} son combinables entre sí: hay ${comboText} combinaciones posibles.`,
     },
     {
