@@ -1,0 +1,75 @@
+"use client";
+
+/* eslint-disable @next/next/no-img-element */
+
+import { decodeBuild, layersOf, optionOf, type Build } from "../data/builder";
+import { WhatsApp } from "./icons";
+
+export function SavedBuilds({
+  codes,
+  current,
+  removed,
+  nameOf,
+  sendLinkOf,
+  onOpen,
+  onRemove,
+  onUndo,
+}: {
+  codes: string[];
+  current: string;
+  removed: boolean;
+  nameOf: (build: Build) => string;
+  sendLinkOf: (build: Build) => string;
+  onOpen: (build: Build) => void;
+  onRemove: (code: string) => void;
+  onUndo: () => void;
+}) {
+  if (!codes.length && !removed) return null;
+  return (
+    <section className="saved" id="guardados" aria-labelledby="saved-title">
+      <h3 id="saved-title">
+        Tus relojes guardados <span>{codes.length}</span>
+      </h3>
+      <p>Se quedan en este navegador para cuando regreses.</p>
+      {removed && (
+        <p className="saved-undo" role="status">
+          Reloj quitado. <button onClick={onUndo}>Deshacer</button>
+        </p>
+      )}
+      <ul>
+        {codes.map((code) => {
+          const build = decodeBuild(code);
+          if (!build) return null;
+          const name = nameOf(build).replace(/^Clase /, "");
+          const dial = optionOf(build.cls, "dial", build.parts.dial!).name;
+          const box = optionOf(build.cls, "case", build.parts.case!).name;
+          return (
+            <li key={code} className={code === current ? "is-current" : ""}>
+              <button className="saved-open" onClick={() => onOpen(build)} aria-label={`Abrir ${name}, ${dial}, ${box}`}>
+                <span className="saved-watch">
+                  {layersOf(build).map(({ src }, i) => (
+                    <img key={i} src={src} alt="" loading="lazy" decoding="async" />
+                  ))}
+                </span>
+                <b>{name}</b>
+                <span className="saved-parts">
+                  {dial}
+                  <br />
+                  {box}
+                </span>
+              </button>
+              <div className="saved-actions">
+                <a href={sendLinkOf(build)} target="_blank" rel="noreferrer" aria-label={`Enviar a Leo: ${name}, ${dial}`}>
+                  <WhatsApp /> Enviar
+                </a>
+                <button onClick={() => onRemove(code)} aria-label={`Quitar ${name}, ${dial}`}>
+                  Quitar
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

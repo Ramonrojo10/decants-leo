@@ -27,7 +27,9 @@ import {
 } from "../data/builder";
 import { whatsappLink, SITE_URL } from "../lib/site";
 import { track } from "../lib/track";
+import { cleanSaved, readBackup, readLocal, SAVED_KEY, SAVED_MAX, writeBackup, writeLocal } from "../lib/saved-builds";
 import { ArrowUpRight, Check, WhatsApp } from "./icons";
+import { SavedBuilds } from "./saved-builds";
 
 type RenderState =
   | { status: "idle" }
@@ -36,6 +38,31 @@ type RenderState =
   /** La IA no respondió: se muestra el reloj armado con sus piezas. */
   | { status: "fallback"; imageUrl: string; key: string }
   | { status: "error"; message: string };
+
+const nameOf = (build: Build) =>
+  build.cls === "gmt"
+    ? GMT_VERSIONS.find((v) => v.id === gmtVersionOf(build))!.label
+    : CLASSES.find((c) => c.id === build.cls)!.name;
+
+const linesOf = (build: Build) => [
+  ...STEPS[build.cls].map((s) => `${s.label}: ${optionOf(build.cls, s.id, build.parts[s.id]!).name}`),
+  `Movimiento: ${movementInfoOf(build).spec}`,
+];
+
+const shareUrlOf = (build: Build) => {
+  // Dirección fija: el enlace ya se pinta desde el servidor, donde no existe window.
+  const url = new URL("/", SITE_URL);
+  url.searchParams.set("arma", encodeBuild(build));
+  url.hash = "arma";
+  return url.toString();
+};
+
+const sendLinkOf = (build: Build) =>
+  whatsappLink(
+    `Hola Decants Leo. Quiero armar este Mod (${nameOf(build)}):\n${linesOf(build).join(
+      "\n",
+    )}\n¿Me confirman disponibilidad y precio?\n${shareUrlOf(build)}`,
+  );
 
 /** Junta las capas reales en una sola imagen (recorte de 1000 x 1000 centrado en la esfera). */
 async function composeImage(build: Build) {
@@ -155,7 +182,7 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
     track("armador_resumen");
   }, [active, SUMMARY]);
   const version = build.cls === "gmt" ? gmtVersionOf(build) : null;
-  const className = version ? GMT_VERSIONS.find((v) => v.id === version)!.label : CLASSES.find((c) => c.id === build.cls)!.name;
+  const className = nameOf(build);
 
   // Elegir una pieza no cambia de paso: solo se avanza con "Siguiente" o tocando el paso (lo pidió Leo).
   const choose = (step: StepId, id: string) => {
@@ -173,29 +200,13 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
     setRender({ status: "idle" });
   };
 
-  const shareUrl = () => {
-    // Dirección fija: el enlace ya se pinta desde el servidor, donde no existe window.
-    const url = new URL("/", SITE_URL);
-    url.searchParams.set("arma", encodeBuild(build));
-    url.hash = "arma";
-    return url.toString();
-  };
-
   const movement = movementInfoOf(build);
-  const summaryLines = [
-    ...steps.map((s) => `${s.label}: ${optionOf(build.cls, s.id, build.parts[s.id]!).name}`),
-    `Movimiento: ${movement.spec}`,
-  ];
-  const sendLink = () =>
-    whatsappLink(
-      `Hola Decants Leo. Quiero armar este Mod (${className}):\n${summaryLines.join(
-        "\n",
-      )}\n¿Me confirman disponibilidad y precio?\n${shareUrl()}`,
-    );
+  const summaryLines = linesOf(build);
+  const sendLink = () => sendLinkOf(build);
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(shareUrl());
+      await navigator.clipboard.writeText(shareUrlOf(build));
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {}
@@ -237,6 +248,64 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
     }
   };
 
+  // Relojes guardados: en este navegador, con respaldo en cookie (ver lib/saved-builds).
+  const [saved, setSaved] = useState<string[]>([]);
+  const [undo, setUndo] = useState<string[] | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const local = readLocal();
+    Promise.resolve(local ?? readBackup()).then((codes) => {
+      if (!alive) return;
+      // si ya guardó algo mientras llegaba el respaldo, se conservan los dos
+      setSaved((now) => {
+        const next = cleanSaved([...now, ...codes]);
+        if (local === null && next.length) {
+          writeLocal(next);
+          if (now.length) writeBackup(next);
+        }
+        return next;
+      });
+    });
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === SAVED_KEY) setSaved(readLocal() ?? []);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => {
+      alive = false;
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+  const persist = (codes: string[]) => {
+    setSaved(codes);
+    writeLocal(codes);
+    writeBackup(codes);
+  };
+  const code = encodeBuild(build);
+  const isSaved = saved.includes(code);
+  const isFull = !isSaved && saved.length >= SAVED_MAX;
+  const saveBuild = () => {
+    if (isSaved || isFull) return;
+    setUndo(null);
+    persist([code, ...saved]);
+  };
+  const removeSaved = (target: string) => {
+    setUndo(saved);
+    persist(saved.filter((c) => c !== target));
+  };
+  const scrollToEl = (selector: string) => {
+    const el = document.querySelector(selector);
+    if (!el) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 92, behavior: reduce ? "auto" : "smooth" });
+  };
+  const openSaved = (target: Build) => {
+    setBuild(target);
+    setActive(STEPS[target.cls].length);
+    setLastChanged(null);
+    setRender({ status: "idle" });
+    setTimeout(() => scrollToEl(".builder-body"), 60);
+  };
+
   const step = steps[active];
   const layers = layersOf(build);
   const renderIsCurrent = (render.status === "done" || render.status === "fallback") && render.key === encodeBuild(build);
@@ -275,6 +344,12 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
           </button>
         ))}
       </div>
+
+      {saved.length > 0 && (
+        <button className="saved-jump" onClick={() => scrollToEl("#guardados")}>
+          Tus relojes guardados ({saved.length})
+        </button>
+      )}
 
       {version && (
         <div className="builder-version" role="radiogroup" aria-label="Versión">
@@ -451,10 +526,20 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
                 <a className="btn btn--solid builder-send-inline" href={sendLink()} target="_blank" rel="noreferrer">
                   <WhatsApp /> Enviar a Leo
                 </a>
+                <button className="btn btn--line" onClick={saveBuild} disabled={isFull} aria-live="polite">
+                  {isSaved ? (
+                    <>
+                      <Check size={16} /> Guardado
+                    </>
+                  ) : (
+                    "Guardar reloj"
+                  )}
+                </button>
                 <button className="btn btn--line" onClick={copy}>
                   {copied ? "Enlace copiado" : "Copiar enlace"} {!copied && <ArrowUpRight />}
                 </button>
               </div>
+              {isFull && <p className="saved-full">Ya tienes {SAVED_MAX} relojes guardados. Quita uno para guardar este.</p>}
               <button
                 className="builder-reset"
                 onClick={() => {
@@ -464,12 +549,25 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
                   setRender({ status: "idle" });
                 }}
               >
-                Empezar de nuevo
+                {isSaved ? "Armar otro reloj" : "Empezar de nuevo"}
               </button>
             </div>
           )}
         </div>
       </div>
+      <SavedBuilds
+        codes={saved}
+        current={code}
+        removed={undo !== null}
+        nameOf={nameOf}
+        sendLinkOf={sendLinkOf}
+        onOpen={openSaved}
+        onRemove={removeSaved}
+        onUndo={() => {
+          if (undo) persist(undo);
+          setUndo(null);
+        }}
+      />
       {active === SUMMARY && (
         <div className={`builder-sendbar${inView ? " is-visible" : ""}`}>
           <a className="btn btn--solid" href={sendLink()} target="_blank" rel="noreferrer">

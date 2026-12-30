@@ -1979,3 +1979,105 @@ a {
 @media (max-width: 900px) {
   .builder.has-render .builder-stage { position: relative; top: auto; }
 }
+
+/* Relojes guardados por el cliente */
+.saved-jump {
+  display: block;
+  margin: -20px 0 28px;
+  font-size: 14px;
+  color: var(--paper);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.saved {
+  margin-top: 64px;
+  padding-top: 36px;
+  border-top: 1px solid var(--line);
+}
+.saved h3 {
+  font-family: var(--font-editorial), serif;
+  font-weight: 400;
+  font-size: clamp(26px, 3vw, 36px);
+}
+.saved h3 span { color: var(--muted); }
+.saved > p {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.saved-undo button {
+  color: var(--paper);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.saved ul {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+}
+.saved li {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.saved li.is-current { border-color: var(--paper); }
+.saved-open {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 12px 10px;
+  text-align: center;
+}
+.saved-watch {
+  position: relative;
+  width: 100%;
+  max-width: 190px;
+  aspect-ratio: 1 / 1.15;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.saved-watch img {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  max-width: none;
+  aspect-ratio: 1 / 2;
+  transform: translateY(-50%);
+}
+.saved-open b { font-weight: 500; font-size: 15px; }
+.saved-parts {
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.saved-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--line);
+}
+.saved-actions > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 13px;
+}
+.saved-actions svg { width: 16px; height: 16px; }
+.saved-actions button { color: var(--muted); border-left: 1px solid var(--line); }
+.saved-full { margin-top: 12px; font-size: 13px; color: var(--muted); }
+@media (max-width: 900px) {
+  .saved-jump { margin: 0 0 20px; }
+  .saved { margin-top: 32px; }
+}
+@media (max-width: 480px) {
+  .saved ul { grid-template-columns: 1fr 1fr; gap: 10px; }
+}

@@ -334,3 +334,24 @@ test("GMT / Submariner: versiones, biseles combinables y enlaces anteriores", as
   assert.match(html, /32,208 combinaciones/);
   assert.match(html, /NH34/);
 });
+
+test("Relojes guardados: el respaldo valida, no repite y se lee de la cookie", async () => {
+  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
+  workerUrl.searchParams.set("test", `guardados-${Date.now()}`);
+  const { default: worker } = await import(workerUrl.href);
+  const call = (init) =>
+    worker.fetch(new Request("http://localhost/api/guardados", init), {}, { waitUntil() {}, passThroughOnException() {} });
+  const post = (body) => call({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+
+  const a = "santos.santos-08.santos-08.santos-08";
+  const b = "gmt.gmt-15.gmt-15.gmt-11.gmt-02";
+  const saved = await post({ armados: [a, b, a, "santos.santos-21.santos-08.santos-20", "x; Path=/evil", 7] });
+  assert.deepEqual((await saved.json()).armados, [a, b]);
+  const cookie = saved.headers.get("set-cookie");
+  assert.match(cookie, /HttpOnly; Secure; SameSite=Lax/);
+
+  const back = await call({ headers: { cookie: `otra=1; ${cookie.split(";")[0]}` } });
+  assert.deepEqual((await back.json()).armados, [a, b]);
+  assert.match((await post({ armados: [] })).headers.get("set-cookie"), /Max-Age=0/);
+  assert.equal((await post({ armados: "no" })).status, 400);
+});
