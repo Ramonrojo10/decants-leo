@@ -9,6 +9,7 @@ export function SavedBuilds({
   codes,
   current,
   removed,
+  loaded,
   nameOf,
   sendLinkOf,
   onOpen,
@@ -18,25 +19,29 @@ export function SavedBuilds({
   codes: string[];
   current: string;
   removed: boolean;
+  loaded: boolean;
   nameOf: (build: Build) => string;
   sendLinkOf: (build: Build) => string;
   onOpen: (build: Build) => void;
   onRemove: (code: string) => void;
   onUndo: () => void;
 }) {
-  if (!codes.length && !removed) return null;
   return (
     <section className="saved" id="guardados" aria-labelledby="saved-title">
       <h3 id="saved-title">
-        Tus relojes guardados <span>{codes.length}</span>
+        Mis relojes {codes.length > 0 && <span>{codes.length}</span>}
       </h3>
-      <p>Se quedan en este navegador para cuando regreses.</p>
+      <p>
+        {codes.length || !loaded
+          ? "Se quedan en este navegador para cuando regreses."
+          : "Todavía no guardas ninguno. Arma tu reloj y, en el Resumen, toca «Guardar reloj»."}
+      </p>
       {removed && (
         <p className="saved-undo" role="status">
           Reloj quitado. <button onClick={onUndo}>Deshacer</button>
         </p>
       )}
-      <ul>
+      {codes.length > 0 && <ul>
         {codes.map((code) => {
           const build = decodeBuild(code);
           if (!build) return null;
@@ -69,7 +74,7 @@ export function SavedBuilds({
             </li>
           );
         })}
-      </ul>
+      </ul>}
     </section>
   );
 }

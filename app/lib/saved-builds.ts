@@ -4,6 +4,8 @@ import { decodeBuild } from "../data/builder";
 export const SAVED_MAX = 30;
 export const SAVED_COOKIE = "dl_armados";
 export const SAVED_KEY = "decants-leo-armados";
+/** Avisa al menú que cambió la lista en esta misma página. */
+export const SAVED_EVENT = "decants-leo-armados-cambio";
 
 /** Deja solo armados válidos, sin repetir y con tope: sirve igual en el navegador y en el servidor. */
 export function cleanSaved(value: unknown): string[] {
@@ -26,6 +28,7 @@ export function writeLocal(codes: string[]) {
   try {
     localStorage.setItem(SAVED_KEY, JSON.stringify(codes));
   } catch {}
+  window.dispatchEvent(new CustomEvent<number>(SAVED_EVENT, { detail: codes.length }));
 }
 
 /** Respaldo en cookie del servidor: Safari borra el localStorage tras 7 días sin visitas. */

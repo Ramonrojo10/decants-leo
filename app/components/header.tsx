@@ -2,14 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Bag, Close, Menu } from "./icons";
+import { readLocal, SAVED_EVENT, SAVED_KEY } from "../lib/saved-builds";
 import { useStore } from "./store";
 
 const links = [
   { href: "#stock", label: "Stock" },
   { href: "#hechos", label: "Hechos" },
   { href: "#arma", label: "Arma el tuyo" },
+  { href: "#guardados", label: "Mis relojes" },
   { href: "#contacto", label: "Contacto" },
 ];
+
+/** El armador está en todas las páginas con menú: estos enlaces no salen de la página. */
+const LOCAL = new Set(["#arma", "#guardados"]);
 
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
@@ -25,7 +30,25 @@ export function Header({ home = "" }: { home?: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
   const [solid, setSolid] = useState(false);
+  const [savedCount, setSavedCount] = useState(0);
   const audioRef = useRef<HTMLAudioElement>(null);
+
+  // Cuántos relojes tiene guardados, al día aunque guarde o quite en esta página u otra pestaña.
+  useEffect(() => {
+    const fromStorage = () => setSavedCount(readLocal()?.length ?? 0);
+    const onChange = (event: Event) => setSavedCount((event as CustomEvent<number>).detail);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === SAVED_KEY) fromStorage();
+    };
+    const first = requestAnimationFrame(fromStorage);
+    window.addEventListener(SAVED_EVENT, onChange);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      cancelAnimationFrame(first);
+      window.removeEventListener(SAVED_EVENT, onChange);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setSolid(window.scrollY > 40);
@@ -62,8 +85,9 @@ export function Header({ home = "" }: { home?: string }) {
 
       <nav className={`nav ${menuOpen ? "is-open" : ""}`} aria-label="Principal">
         {links.map((link) => (
-          <a key={link.href} href={home && link.href !== "#arma" ? `${home}${link.href}` : link.href} onClick={() => setMenuOpen(false)}>
+          <a key={link.href} href={home && !LOCAL.has(link.href) ? `${home}${link.href}` : link.href} onClick={() => setMenuOpen(false)}>
             {link.label}
+            {link.href === "#guardados" && savedCount > 0 && <span className="nav-count">{savedCount}</span>}
           </a>
         ))}
       </nav>

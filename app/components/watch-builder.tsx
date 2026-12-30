@@ -250,12 +250,14 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
 
   // Relojes guardados: en este navegador, con respaldo en cookie (ver lib/saved-builds).
   const [saved, setSaved] = useState<string[]>([]);
+  const [savedLoaded, setSavedLoaded] = useState(false);
   const [undo, setUndo] = useState<string[] | null>(null);
   useEffect(() => {
     let alive = true;
     const local = readLocal();
     Promise.resolve(local ?? readBackup()).then((codes) => {
       if (!alive) return;
+      setSavedLoaded(true);
       // si ya guardó algo mientras llegaba el respaldo, se conservan los dos
       setSaved((now) => {
         const next = cleanSaved([...now, ...codes]);
@@ -347,7 +349,7 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
 
       {saved.length > 0 && (
         <button className="saved-jump" onClick={() => scrollToEl("#guardados")}>
-          Tus relojes guardados ({saved.length})
+          Mis relojes ({saved.length})
         </button>
       )}
 
@@ -559,6 +561,7 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
         codes={saved}
         current={code}
         removed={undo !== null}
+        loaded={savedLoaded}
         nameOf={nameOf}
         sendLinkOf={sendLinkOf}
         onOpen={openSaved}
