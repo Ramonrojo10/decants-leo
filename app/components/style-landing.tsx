@@ -63,7 +63,7 @@ export const STYLE_PAGES: Record<
     crumb: "Estilo Day-Date",
     title: "Seiko Mod estilo Day-Date en Tijuana",
     description:
-      "Arma tu Seiko Mod estilo Day-Date en Tijuana: caja con bisel acanalado, esfera y extensible President o Jubilee. Movimiento NH35, armado a mano por Leo.",
+      "Arma tu Seiko Mod estilo Day-Date en Tijuana: caja con bisel acanalado, esfera y extensible President o Jubilee. Automático Miyota 8285, armado a mano por Leo.",
     waMessage: "Hola Decants Leo. Quiero armar un Mod estilo Day-Date. ¿Me ayudan a elegir las piezas?",
     intro: "En esta clase eliges caja con bisel, esfera y extensible.",
   },
@@ -112,6 +112,7 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
   const steps = STEPS[cls];
   const combos = combosOf(cls);
   const hasCrono = cls === "santos";
+  const isDayDate = cls === "daydate";
   const comboText = combos.toLocaleString("es-MX");
   const others = (Object.keys(STYLE_PAGES) as ClassId[]).filter((id) => id !== cls);
   const styleName = cls === "gmt" ? "GMT" : `estilo ${page.crumb.replace("Estilo ", "")}`;
@@ -121,7 +122,9 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
       q: "¿Qué movimiento usa?",
       a: hasCrono
         ? "Los Mods estilo Santos usan movimiento japonés automático NH35. Las versiones cronógrafo usan movimiento japonés VK63 mecacuarzo: funciona con pila y el cronógrafo es de accionamiento mecánico."
-        : "Todos los Mods de esta clase usan movimiento japonés automático NH35.",
+        : isDayDate
+          ? "Los Mods estilo Day-Date usan movimiento japonés automático Miyota 8285, que marca el día de la semana y la fecha."
+          : "Todos los Mods de esta clase usan movimiento japonés automático NH35.",
     },
     {
       q: "¿Puedo combinar cualquier pieza?",
@@ -175,7 +178,7 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
           </nav>
           <h1>{page.h1}</h1>
           <p>
-            Leo arma cada reloj a mano en Tijuana, {hasCrono ? "con movimiento automático NH35 o cronógrafo VK63 mecacuarzo" : "sobre movimiento automático NH35"}. Es un
+            Leo arma cada reloj a mano en Tijuana, {hasCrono ? "con movimiento automático NH35 o cronógrafo VK63 mecacuarzo" : isDayDate ? "sobre movimiento automático Miyota 8285" : "sobre movimiento automático NH35"}. Es un
             Mod {styleName}: una pieza personalizada, inspirada en ese estilo, sin afiliación con la
             marca que lo inspira.
           </p>

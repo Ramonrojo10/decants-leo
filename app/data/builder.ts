@@ -382,6 +382,11 @@ export function withPart(build: Build, step: StepId, id: string): Build {
   return next;
 }
 
+/** Los Day-Date llevan Miyota 8285: el NH35 no marca el día de la semana. */
+const MIYOTA_8285 = { family: "Mod · movimiento japonés Miyota 8285", spec: "Japonés Miyota 8285 automático (día y fecha)" };
+
+export const movementInfoOf = (build: Build) => (build.cls === "daydate" ? MIYOTA_8285 : MOVEMENTS[movementOf(build)]);
+
 export function combosOf(cls: ClassId) {
   const steps = STEPS[cls];
   const per = (movement: Movement) =>

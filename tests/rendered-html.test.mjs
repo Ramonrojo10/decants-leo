@@ -312,4 +312,6 @@ test("Day-Date: piezas nuevas combinables", async () => {
   const html = (await (await render("/day-date?arma=daydate.dd-07.dd-13.dd-09")).text()).replace(/<!-- -->/g, "");
   assert.match(html, /api\/og\?arma=daydate\.dd-07\.dd-13\.dd-09/);
   assert.match(html, /252 combinaciones/);
+  assert.match(html, /Miyota 8285 automático \(día y fecha\)|automático Miyota 8285/);
+  assert.doesNotMatch(html.slice(html.indexOf("<main")), /NH35/);
 });

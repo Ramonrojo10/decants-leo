@@ -6,14 +6,13 @@ import { useEffect, useRef, useState } from "react";
 import {
   CLASSES,
   DEFAULT_PARTS,
-  MOVEMENTS,
   comboNoteOf,
   STEPS,
   decodeBuild,
   defaultBuild,
   encodeBuild,
   layersOf,
-  movementOf,
+  movementInfoOf,
   noteOf,
   optionOf,
   optionsFor,
@@ -176,7 +175,7 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
     return url.toString();
   };
 
-  const movement = MOVEMENTS[movementOf(build)];
+  const movement = movementInfoOf(build);
   const summaryLines = [
     ...steps.map((s) => `${s.label}: ${optionOf(build.cls, s.id, build.parts[s.id]!).name}`),
     `Movimiento: ${movement.spec}`,
