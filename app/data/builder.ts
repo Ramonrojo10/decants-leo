@@ -47,7 +47,7 @@ export const noteOf = (cls: ClassId) => (cls === "santos" ? "Vista ilustrativa �
 
 /** Aviso del armador: solo en las clases donde la caja limita las esferas. */
 export const comboNoteOf = (cls: ClassId) =>
-  cls === "santos" ? "No todos los modelos son combinables: las opciones se van ajustando según lo que elijas." : null;
+  cls === "santos" ? "En los modelos cronógrafo, las opciones de carátula son limitadas." : null;
 
 export const CLASSES: { id: ClassId; label: string; name: string }[] = [
   { id: "gmt", label: "GMT", name: "Clase GMT" },
