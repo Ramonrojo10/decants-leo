@@ -126,7 +126,7 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
     {
       q: "¿Puedo combinar cualquier pieza?",
       a: hasCrono
-        ? `Sí. Todas las correas les quedan a todas las cajas. Solo las cajas de cronógrafo van con esfera de cronógrafo. Hay ${comboText} combinaciones posibles.`
+        ? `Casi todas. Las correas les quedan a todas las cajas, pero las cajas de cronógrafo solo van con esferas de cronógrafo. El armador ajusta las opciones según lo que elijas. Hay ${comboText} combinaciones posibles.`
         : `Sí. Todas las piezas de la clase ${page.crumb.replace("Estilo ", "")} son combinables entre sí: hay ${comboText} combinaciones posibles.`,
     },
     {
@@ -180,7 +180,7 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
             marca que lo inspira.
           </p>
           <p>
-            {hasCrono ? "Las correas les quedan a todas las cajas." : "Todas las piezas de la clase son combinables."} {page.intro} Leo confirma componentes y
+            {hasCrono ? "No todos los modelos son combinables: las opciones se van ajustando según lo que elijas. Las correas les quedan a todas las cajas." : "Todas las piezas de la clase son combinables."} {page.intro} Leo confirma componentes y
             precio por WhatsApp antes de empezar, y la entrega es en persona en Tijuana.
           </p>
         </section>

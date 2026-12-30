@@ -45,6 +45,10 @@ export const MOVEMENTS: Record<Movement, { family: string; spec: string }> = {
 /** En Santos hay variantes de color dibujadas sobre las piezas de Leo. */
 export const noteOf = (cls: ClassId) => (cls === "santos" ? "Vista ilustrativa · Leo confirma cada pieza" : FAMILY.note);
 
+/** Aviso del armador: solo en las clases donde la caja limita las esferas. */
+export const comboNoteOf = (cls: ClassId) =>
+  cls === "santos" ? "No todos los modelos son combinables: las opciones se van ajustando según lo que elijas." : null;
+
 export const CLASSES: { id: ClassId; label: string; name: string }[] = [
   { id: "gmt", label: "GMT", name: "Clase GMT" },
   { id: "nautilus", label: "Nautilus", name: "Clase Nautilus" },

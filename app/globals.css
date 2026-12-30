@@ -1926,3 +1926,11 @@ a {
     padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
 }
+
+/* Aviso de compatibilidad del armador (Santos) */
+.builder-combo-note {
+  margin: -6px 0 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.68);
+}
