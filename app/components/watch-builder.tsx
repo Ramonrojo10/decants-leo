@@ -147,25 +147,9 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
   }, [active, SUMMARY]);
   const className = CLASSES.find((c) => c.id === build.cls)!.name;
 
-  // Avanza solo la primera vez que se elige en cada paso; si regresan a comparar, se queda.
-  const advanced = useRef(new Set<string>());
-  const advanceTimer = useRef(0);
-  const goTo = (index: number) => {
-    clearTimeout(advanceTimer.current);
-    setActive(index);
-  };
-  useEffect(() => () => clearTimeout(advanceTimer.current), []);
-
+  // Elegir una pieza no cambia de paso: solo se avanza con "Siguiente" o tocando el paso (lo pidió Leo).
   const choose = (step: StepId, id: string) => {
     countStart();
-    clearTimeout(advanceTimer.current);
-    const key = `${build.cls}-${step}`;
-    if (!advanced.current.has(key)) {
-      advanceTimer.current = window.setTimeout(() => {
-        advanced.current.add(key);
-        setActive((current) => (steps[current]?.id === step ? current + 1 : current));
-      }, 900);
-    }
     setBuild((current) => ({ ...current, parts: { ...current.parts, [step]: id } }));
     setLastChanged(step);
   };
@@ -174,7 +158,7 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
     if (cls === build.cls) return;
     countStart();
     setBuild(defaultBuild(cls));
-    goTo(0);
+    setActive(0);
     setLastChanged(null);
     setRender({ status: "idle" });
   };
@@ -299,7 +283,7 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
               <li key={s.id}>
                 <button
                   className={i === active ? "is-active" : i < active ? "is-done" : ""}
-                  onClick={() => goTo(i)}
+                  onClick={() => setActive(i)}
                   aria-current={i === active ? "step" : undefined}
                 >
                   <span>{i + 1}</span>
@@ -310,7 +294,7 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
             <li>
               <button
                 className={active === SUMMARY ? "is-active" : ""}
-                onClick={() => goTo(SUMMARY)}
+                onClick={() => setActive(SUMMARY)}
                 aria-current={active === SUMMARY ? "step" : undefined}
               >
                 <span>
@@ -351,12 +335,12 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
                 })}
               </div>
               <div className="builder-nav builder-nav--bar">
-                <button className="btn btn--line" onClick={() => goTo(Math.max(0, active - 1))} disabled={active === 0}>
+                <button className="btn btn--line" onClick={() => setActive(Math.max(0, active - 1))} disabled={active === 0}>
                   Anterior
                 </button>
                 <button className="btn btn--solid" onClick={() => {
                     countStart();
-                    goTo(active + 1);
+                    setActive(active + 1);
                   }}>
                   {active === SUMMARY - 1 ? "Resumen" : "Siguiente"}
                 </button>
