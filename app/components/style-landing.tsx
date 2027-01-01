@@ -41,7 +41,7 @@ export const STYLE_PAGES: Record<
     crumb: "Estilo Nautilus",
     title: "Seiko Mod estilo Nautilus en Tijuana",
     description:
-      "Arma tu Seiko Mod estilo Nautilus en Tijuana pieza por pieza: caja, esfera y correa. Movimiento NH35, armado a mano por Leo y entrega en persona.",
+      "Arma tu Seiko Mod estilo Nautilus en Tijuana pieza por pieza: caja, esfera y correa. Automático NH35, NH38 o NH72, armado a mano por Leo y entrega en persona.",
     waMessage: "Hola Decants Leo. Quiero armar un Mod estilo Nautilus. ¿Me ayudan a elegir las piezas?",
     intro: "En esta clase eliges caja, esfera y correa o extensible.",
   },
@@ -126,6 +126,7 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
   const isDayDate = cls === "daydate";
   const isDaytona = cls === "daytona";
   const isGmt = cls === "gmt";
+  const isNautilus = cls === "nautilus";
   const comboText = combos.toLocaleString("es-MX");
   const others = (Object.keys(STYLE_PAGES) as ClassId[]).filter((id) => id !== cls);
   const styleName = cls === "gmt" ? "GMT o Submariner" : cls === "datejust" ? "estilo Datejust u Oyster" : `estilo ${page.crumb.replace("Estilo ", "")}`;
@@ -141,7 +142,9 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
             ? "Los Mods estilo Daytona usan movimiento japonés VK63 mecacuarzo: funciona con pila y el cronógrafo es de accionamiento mecánico."
             : isGmt
               ? "Los GMT usan movimiento japonés automático NH34, que mueve la aguja GMT. Los Submariner no llevan esa aguja y usan movimiento japonés automático NH35."
-              : "Todos los Mods de esta clase usan movimiento japonés automático NH35.",
+              : isNautilus
+                ? "Los Mods estilo Nautilus usan movimiento japonés automático: NH35 con fecha, NH38 en los de corazón abierto y NH72 en el skeleton."
+                : "Todos los Mods de esta clase usan movimiento japonés automático NH35.",
     },
     {
       q: "¿Puedo combinar cualquier pieza?",
@@ -201,7 +204,7 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
           </nav>
           <h1>{page.h1}</h1>
           <p>
-            Leo arma cada reloj a mano en Tijuana, {hasCrono ? "con movimiento automático NH35 o cronógrafo VK63 mecacuarzo" : isDayDate ? "sobre movimiento automático Miyota 8285" : isDaytona ? "con cronógrafo VK63 mecacuarzo" : isGmt ? "con movimiento automático NH34 (GMT) o NH35 (Submariner)" : "sobre movimiento automático NH35"}. Es un
+            Leo arma cada reloj a mano en Tijuana, {hasCrono ? "con movimiento automático NH35 o cronógrafo VK63 mecacuarzo" : isDayDate ? "sobre movimiento automático Miyota 8285" : isDaytona ? "con cronógrafo VK63 mecacuarzo" : isGmt ? "con movimiento automático NH34 (GMT) o NH35 (Submariner)" : isNautilus ? "sobre movimiento automático NH35, NH38 (corazón abierto) o NH72 (skeleton)" : "sobre movimiento automático NH35"}. Es un
             Mod {styleName}: una pieza personalizada, inspirada en ese estilo, sin afiliación con la
             marca que lo inspira.
           </p>

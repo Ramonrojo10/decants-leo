@@ -12,8 +12,8 @@
 export type ClassId = "gmt" | "nautilus" | "santos" | "daytona" | "daydate" | "datejust";
 export type StepId = "case" | "dial" | "bezel" | "bracelet" | "strap";
 
-/** NH35 automático (el normal), NH34 con aguja GMT o cronógrafo VK63 mecacuarzo. */
-export type Movement = "nh35" | "nh34" | "vk";
+/** NH35 automático (el normal), NH34 con aguja GMT, NH38 corazón abierto, NH72 skeleton o cronógrafo VK63 mecacuarzo. */
+export type Movement = "nh35" | "nh34" | "nh38" | "nh72" | "vk";
 
 /** Versiones de la clase GMT / Submariner: comparten caja, bisel y extensible; cambia la esfera. */
 export type GmtVersion = "gmt" | "sub";
@@ -47,6 +47,8 @@ export const FAMILY = {
 export const MOVEMENTS: Record<Movement, { family: string; spec: string }> = {
   nh35: { family: FAMILY.name, spec: "Japonés NH35 automático" },
   nh34: { family: "Mod · movimiento japonés NH34", spec: "Japonés NH34 automático con aguja GMT" },
+  nh38: { family: "Mod · movimiento japonés NH38", spec: "Japonés NH38 automático, corazón abierto" },
+  nh72: { family: "Mod · movimiento japonés NH72", spec: "Japonés NH72 automático, skeleton" },
   vk: { family: "Mod · cronógrafo japonés VK63", spec: "Japonés VK63 mecacuarzo, cronógrafo (usa pila)" },
 };
 
@@ -81,6 +83,8 @@ const crono = (cls: ClassId, items: [string, string][]): PartOption[] =>
   items.map(([id, name]) => ({ id, name, detail: "Cronógrafo VK63 mecacuarzo · caja y esfera de cronógrafo van juntas", movement: "vk" }));
 
 const grupo = (group: string, options: PartOption[]) => options.map((o) => ({ ...o, group }));
+
+const conMovimiento = (movement: Movement, options: PartOption[]): PartOption[] => options.map((o) => ({ ...o, movement }));
 
 const conAgujaGmt = (items: [string, string][]): PartOption[] =>
   list("gmt", items).map((o) => ({ ...o, movement: "nh34" }));
@@ -330,27 +334,44 @@ export const STEPS: Record<ClassId, Step[]> = {
       id: "dial",
       label: "Esfera",
       question: "¿Qué esfera?",
-      options: list("nautilus", [
-        ["naut-01", "Amarillo a verde"],
-        ["naut-02", "Azul"],
-        ["naut-03", "Rosa"],
-        ["naut-04", "Rosa a violeta"],
-        ["naut-05", "Negra"],
-        ["naut-06", "Gris plata"],
-        ["naut-07", "Verde esmeralda"],
-        ["naut-08", "Café degradado"],
-        ["naut-09", "Blanca"],
-        ["naut-10", "Gris carbón"],
-        ["naut-11", "Azul Tiffany"],
-        ["naut-12", "Negra · corazón abierto"],
-        ["naut-13", "Azul · corazón abierto"],
-        ["naut-14", "Turquesa · corazón abierto"],
-        ["naut-15", "Azul marino · corazón abierto"],
-        ["naut-16", "Negra y azul · corazón abierto"],
-        ["naut-17", "Café chocolate"],
-        ["naut-18", "Café · corazón abierto"],
-        ["naut-19", "Negra · corazón abierto (oro rosa)"],
-      ]),
+      options: [
+        ...list("nautilus", [
+          ["naut-01", "Amarillo a verde"],
+          ["naut-02", "Azul"],
+          ["naut-03", "Rosa"],
+          ["naut-04", "Rosa a violeta"],
+          ["naut-05", "Negra"],
+          ["naut-06", "Gris plata"],
+          ["naut-07", "Verde esmeralda"],
+          ["naut-08", "Café degradado"],
+          ["naut-09", "Blanca"],
+          ["naut-10", "Gris carbón"],
+          ["naut-11", "Azul Tiffany"],
+          ["naut-17", "Café chocolate"],
+          ["naut-20", "Turquesa arábiga"],
+          ["naut-21", "Negra arábiga"],
+          ["naut-22", "Blanca arábiga oro rosa"],
+          ["naut-23", "Café arábiga oro rosa"],
+          ["naut-24", "Plata lisa, sin marcadores"],
+          ["naut-25", "Negra con oro rosa"],
+          ["naut-26", "Azul, manecillas oro rosa"],
+          ["naut-27", "Roja degradada"],
+        ]),
+        ...conMovimiento("nh38", list("nautilus", [
+          ["naut-12", "Negra · corazón abierto"],
+          ["naut-13", "Azul · corazón abierto"],
+          ["naut-14", "Turquesa · corazón abierto"],
+          ["naut-15", "Azul marino · corazón abierto"],
+          ["naut-16", "Negra y azul · corazón abierto"],
+          ["naut-18", "Café · corazón abierto"],
+          ["naut-19", "Negra · corazón abierto (oro rosa)"],
+          ["naut-28", "Verde olivo · corazón abierto"],
+          ["naut-29", "Blanca · corazón abierto"],
+        ])),
+        ...conMovimiento("nh72", list("nautilus", [
+          ["naut-30", "Skeleton café"],
+        ])),
+      ],
     },
     {
       id: "strap",
@@ -627,9 +648,9 @@ export function optionOf(cls: ClassId, step: StepId, id: string) {
   return STEPS[cls].find((s) => s.id === step)!.options.find((o) => o.id === id)!;
 }
 
-/** En Santos manda la caja (automático o cronógrafo); en GMT / Submariner manda la esfera. */
+/** En Santos manda la caja (automático o cronógrafo); en GMT / Submariner y Nautilus manda la esfera. */
 export const movementOf = (build: Build): Movement => {
-  const step = build.cls === "gmt" ? "dial" : "case";
+  const step = build.cls === "gmt" || build.cls === "nautilus" ? "dial" : "case";
   return optionOf(build.cls, step, build.parts[step]!).movement ?? "nh35";
 };
 
@@ -650,7 +671,8 @@ export function optionsFor(build: Build, step: Step) {
     const own = `${gmtVersionOf(build)}-`;
     return [...step.options].sort((a, b) => Number(b.id.startsWith(own)) - Number(a.id.startsWith(own)));
   }
-  if (step.id !== "dial") return step.options;
+  // en Nautilus todas las esferas van con todas las cajas: la esfera define la maquinaria
+  if (step.id !== "dial" || build.cls === "nautilus") return step.options;
   const movement = movementOf(build);
   const lefty = Boolean(optionOf(build.cls, "case", build.parts.case!).lefty);
   return step.options.filter((o) => (o.movement ?? "nh35") === movement && Boolean(o.lefty) === lefty);
@@ -678,6 +700,7 @@ export function combosOf(cls: ClassId) {
       steps.reduce((total, s) => total * (s.id === "case" || s.id === "dial" ? s.options.filter((o) => Boolean(o.lefty) === lefty) : s.options).length, 1);
     return by(false) + by(true);
   }
+  if (cls === "nautilus") return steps.reduce((total, s) => total * s.options.length, 1);
   const per = (movement: Movement) =>
     steps.reduce(
       (total, s) =>

@@ -366,7 +366,11 @@ test("Datejust / Oyster: todo combinable y con todas sus capas", async () => {
 test("Nautilus: cajas con piedras de cuatro colores en acero y oro rosa", async () => {
   const html = (await (await render("/nautilus?arma=nautilus.naut-22.naut-07.naut-08")).text()).replace(/<!-- -->/g, "");
   assert.match(html, /api\/og\?arma=nautilus\.naut-22/);
-  assert.match(html, /1,254 combinaciones/);
+  assert.match(html, /1,980 combinaciones/);
+  assert.match(html, /NH38/);
+  const mov = async (dial) => (await (await render(`/nautilus?arma=nautilus.naut-25.${dial}.naut-16`)).text()).includes(`api/og?arma=nautilus.naut-25.${dial}`);
+  for (const dial of ["naut-12", "naut-20", "naut-28", "naut-30"]) assert.equal(await mov(dial), true, dial);
+  await Promise.all(Array.from({ length: 30 }, (_, i) => access(new URL(`../public/builder/leo/nautilus/dial-naut-${String(i + 1).padStart(2, "0")}.webp`, import.meta.url))));
   await Promise.all([20, 21, 22, 23, 24, 25, 26, 27].map((n) => access(new URL(`../public/builder/leo/nautilus/case-naut-${n}.webp`, import.meta.url))));
 });
 
