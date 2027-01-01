@@ -363,6 +363,13 @@ test("Datejust / Oyster: todo combinable y con todas sus capas", async () => {
   await Promise.all(["shadowdial", ...names].map((n) => access(new URL(`../public/builder/leo/datejust/${n}.webp`, import.meta.url))));
 });
 
+test("Nautilus: cajas con piedras de cuatro colores en acero y oro rosa", async () => {
+  const html = (await (await render("/nautilus?arma=nautilus.naut-22.naut-07.naut-08")).text()).replace(/<!-- -->/g, "");
+  assert.match(html, /api\/og\?arma=nautilus\.naut-22/);
+  assert.match(html, /1,254 combinaciones/);
+  await Promise.all([20, 21, 22, 23, 24, 25, 26, 27].map((n) => access(new URL(`../public/builder/leo/nautilus/case-naut-${n}.webp`, import.meta.url))));
+});
+
 test("Relojes guardados: el respaldo valida, no repite y se lee de la cookie", async () => {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `guardados-${Date.now()}`);

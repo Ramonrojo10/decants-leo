@@ -51,7 +51,7 @@ export const MOVEMENTS: Record<Movement, { family: string; spec: string }> = {
 };
 
 /** Donde hay variantes de color dibujadas sobre las piezas de Leo. */
-export const noteOf = (cls: ClassId) => (cls === "santos" || cls === "daydate" || cls === "gmt" || cls === "datejust" || cls === "daytona" ? "Vista ilustrativa · Leo confirma cada pieza" : FAMILY.note);
+export const noteOf = (cls: ClassId) => (cls === "santos" || cls === "daydate" || cls === "gmt" || cls === "datejust" || cls === "daytona" || cls === "nautilus" ? "Vista ilustrativa · Leo confirma cada pieza" : FAMILY.note);
 
 /** Aviso del armador: solo en las clases donde la caja limita las esferas. */
 export const comboNoteOf = (build: Build) => {
@@ -316,9 +316,14 @@ export const STEPS: Record<ClassId, Step[]> = {
         ["naut-03", "Acero"],
         ["naut-08", "Oro rosa"],
         ["naut-05", "Negro PVD"],
+        ["naut-23", "Oro rosa · piedras blancas"],
         ["naut-20", "Oro rosa · piedras azules"],
         ["naut-21", "Oro rosa · piedras fucsia"],
+        ["naut-22", "Oro rosa · piedras verdes"],
+        ["naut-27", "Acero · piedras blancas"],
         ["naut-24", "Acero · piedras azules"],
+        ["naut-25", "Acero · piedras fucsia"],
+        ["naut-26", "Acero · piedras verdes"],
       ]),
     },
     {

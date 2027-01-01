@@ -31,3 +31,5 @@ Las fotos originales (864 x 1152, frontales, fondo blanco) están en `fotos-leo/
 ## Nautilus con bisel de gemas
 
 `leo_nautilus_gems.py` crea solo la capa de caja de las fotos con piedras (`fotos-leo/nautilus/nuevas-dic/enderezadas/`) y la escribe en `public/builder/leo/nautilus/case-<id>.webp`. Reusa el módulo `leo_nautilus_split.py` (lienzo, cortes 541/1471, warps) y la apertura canónica, pero busca el borde en el aro metálico interior (no en las piedras) y solo iguala el color del metal (las piedras no se tocan). Las 19 esferas existentes encajan sin hueco. Uso: `python scripts/builder/leo_nautilus_gems.py naut-20 naut-21 naut-24 --sheet` (cada argumento es `<id>` o `<id>=<archivo>`; `--sheet` genera `fotos-leo/nautilus/nuevas-dic/partes/mezclas.jpg` para revisar). Para sumar naut-22 (verde) y naut-23 (blanco) basta pasar sus ids y añadirlos a las opciones de caja en `builder.ts`.
+
+`nautilus_gemas_variants.py` cambia el color de las piedras de naut-21 (oro rosa) y naut-24 (acero) para crear naut-22, 23, 25, 26 y 27.
