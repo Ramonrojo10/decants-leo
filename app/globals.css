@@ -686,6 +686,18 @@ p {
   color: #c9c7c1;
 }
 
+.builder-head .builder-price {
+  grid-column: 1 / -1;
+  max-width: 60ch;
+}
+
+.builder-head .builder-price b {
+  display: block;
+  color: #fff;
+  font-size: 1.25em;
+  font-weight: 600;
+}
+
 .builder-head .builder-proto {
   grid-column: 1 / -1;
   justify-self: start;
@@ -1359,6 +1371,12 @@ a {
   margin: 26px 0 32px;
   max-width: 50ch;
   color: #c9c7c1;
+}
+
+.community-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 /* ── Closing ───────────────────────────────────────────────────── */

@@ -5,7 +5,7 @@ import { VisitTracker } from "./visit-tracker";
 import { WatchBuilder } from "./watch-builder";
 import { ArrowUpRight, WhatsApp } from "./icons";
 import { STEPS, combosOf, type ClassId } from "../data/builder";
-import { SITE_URL, whatsappLink } from "../lib/site";
+import { DEPOSIT_NOTE, PRICE_FROM, PRICE_NOTE, SITE_URL, whatsappLink } from "../lib/site";
 import { withSharedBuild } from "../lib/share-meta";
 
 export const STYLE_PAGES: Record<
@@ -154,6 +154,10 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
     {
       q: "¿Cómo pido el mío?",
       a: "Arma tu reloj en el armador de esta página y envía tu selección por WhatsApp. Leo confirma componentes y precio antes de empezar a armarlo.",
+    },
+    {
+      q: "¿Cuánto cuesta?",
+      a: `${PRICE_FROM}. ${PRICE_NOTE} ${DEPOSIT_NOTE}`,
     },
     {
       q: "¿Dónde se entrega?",

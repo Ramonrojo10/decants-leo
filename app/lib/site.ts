@@ -8,6 +8,14 @@ export const SITE_URL = "https://decantsleo.online";
 
 export const INSTAGRAM_URL = "https://www.instagram.com/decants.leo/";
 
+/** Reel de la entrega más reciente; se cambia aquí cuando haya una nueva. */
+export const LAST_DELIVERY_URL = "https://www.instagram.com/decants.leo/reel/DhgQe63BbcV/";
+
+/** Precio inicial que se muestra cuando una pieza no tiene precio propio. */
+export const PRICE_FROM = "Desde $4,000 MXN";
+export const PRICE_NOTE = "El precio puede variar dependiendo del modelo.";
+export const DEPOSIT_NOTE = "Con el 50% de anticipo comenzamos el proceso.";
+
 export function whatsappLink(message: string) {
   const base = WHATSAPP_NUMBER ? `https://wa.me/${WHATSAPP_NUMBER}` : "https://wa.me/";
   return `${base}?text=${encodeURIComponent(message)}`;

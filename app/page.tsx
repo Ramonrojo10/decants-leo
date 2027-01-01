@@ -13,7 +13,7 @@ import { metadata as baseMetadata } from "./layout";
 import { sharedBuildMeta, withSharedBuild } from "./lib/share-meta";
 import { readPublicCatalog } from "./lib/catalog-store";
 import { startAutoUpdate } from "./lib/auto-update";
-import { GENERAL_MESSAGE, INSTAGRAM_URL, whatsappLink } from "./lib/site";
+import { GENERAL_MESSAGE, INSTAGRAM_URL, LAST_DELIVERY_URL, whatsappLink } from "./lib/site";
 
 // El catálogo se lee en cada visita (lo edita Leo desde su conector), no se congela en el build.
 export const dynamic = "force-dynamic";
@@ -102,9 +102,14 @@ export default async function Home() {
               El stock se publica primero en Instagram. Desde ahí hasta la entrega hablas
               directamente con Leo: preguntas, comparas y confirmas cada detalle.
             </p>
-            <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" className="btn btn--line">
-              <Instagram /> @decants.leo
-            </a>
+            <div className="community-actions">
+              <a href={LAST_DELIVERY_URL} target="_blank" rel="noreferrer" className="btn btn--solid">
+                Ver última entrega <ArrowUpRight />
+              </a>
+              <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" className="btn btn--line">
+                <Instagram /> @decants.leo
+              </a>
+            </div>
           </div>
         </section>
 
