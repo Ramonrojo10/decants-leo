@@ -65,7 +65,7 @@ export const STYLE_PAGES: Record<
     description:
       "Arma tu Seiko Mod estilo Daytona en Tijuana: caja con bisel, esfera y extensible. Cronógrafo VK63, armado a mano por Leo y entrega en persona.",
     waMessage: "Hola Decants Leo. Quiero armar un Mod estilo Daytona. ¿Me ayudan a elegir las piezas?",
-    intro: "En esta clase eliges caja con bisel, esfera y extensible.",
+    intro: "En esta clase eliges caja con bisel, esfera y extensible o correa.",
   },
   daydate: {
     slug: "day-date",

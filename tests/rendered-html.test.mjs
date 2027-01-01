@@ -319,6 +319,18 @@ test("Day-Date: piezas nuevas combinables", async () => {
   assert.doesNotMatch(html.slice(html.indexOf("<main")), /NH35/);
 });
 
+test("Daytona: piezas nuevas combinables y con todas sus capas", async () => {
+  const og = async (q) => /api\/og\?arma=/.test(await (await render(`/daytona?arma=${q}`)).text());
+  assert.equal(await og("daytona.dt-02.dt-02.dt-02"), true, "enlace anterior");
+  assert.equal(await og("daytona.dt-31.dt-56.dt-26"), true);
+  assert.equal(await og("daytona.dt-32.dt-56.dt-26"), false, "caja inexistente");
+  const html = (await (await render("/daytona")).text()).replace(/<!-- -->/g, "");
+  assert.match(html, /25,200 combinaciones/);
+  const names = [["case", 16, 31], ["dial", 1, 56], ["strap", 12, 26]].flatMap(([type, from, to]) =>
+    Array.from({ length: to - from + 1 }, (_, i) => `${type}-dt-${String(from + i).padStart(2, "0")}`));
+  await Promise.all(names.map((n) => access(new URL(`../public/builder/leo/daytona/${n}.webp`, import.meta.url))));
+});
+
 test("Daytona: cronógrafo VK63, sin menciones a NH35", async () => {
   const html = await (await render("/daytona")).text();
   assert.match(html, /VK63 mecacuarzo/);

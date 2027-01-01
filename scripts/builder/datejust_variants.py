@@ -42,6 +42,8 @@ PIEZAS = {}  # cajas y biseles sueltos, solo para armar la caja completa
 
 
 def save(n, rgb, a):
+    if __name__ != "__main__" and n not in ("case-base-01",):
+        return  # importado por daytona_variants.py: solo se usan las funciones
     if n.startswith(("case-base", "bezel")):
         PIEZAS[n] = np.array(rgb, np.float32), np.clip(a, 0, 255)[..., None] / 255
         return
@@ -136,7 +138,7 @@ for i, k in enumerate(("acero", "oro", "rosa"), 7):
     save(f"bezel-dj-{i:02d}", mix(paste_rgba(flat, big, (120, 620, 880, 1380)), c, inner), ringS)
 
 # El bisel es parte de la caja (no se cambia): cada caja sale ya con el suyo, del color que le toca.
-for i, (k_, m_) in enumerate(((k_, m_) for k_ in range(1, 6) for m_ in range(3)), 1):
+for i, (k_, m_) in enumerate(((k_, m_) for k_ in range(1, 6) for m_ in range(3)) if __name__ == "__main__" else (), 1):
     (r0, a0), (r1, a1) = PIEZAS[f"case-base-{k_:02d}"], PIEZAS[f"bezel-dj-{m_ * 3 + (0, 1, 2, 1, 2)[k_ - 1] + 1:02d}"]
     a_ = a1 + a0 * (1 - a1)
     save(f"case-dj-{i:02d}", (r1 * a1 + r0 * a0 * (1 - a1)) / np.maximum(a_, 1e-4), 255 * a_[..., 0])
@@ -189,7 +191,8 @@ for gx in (-78, 78):
 gn = soft(np.random.default_rng(4).normal(0, 1, rb.shape), 0.8)
 rb = rb + gn / gn.std() * 1.7
 save("strap-dj-17", np.dstack([rb, rb, rb + 1.5]), 255 * inside * fade * (far > 300))
-shutil.copy(LEO / "daydate/shadowdial.webp", OUT / "shadowdial.webp")
+if __name__ == "__main__":
+    shutil.copy(LEO / "daydate/shadowdial.webp", OUT / "shadowdial.webp")
 
 # ---------- esferas ----------
 RING = [(r, 1000) for r in ()]
