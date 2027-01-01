@@ -1,4 +1,4 @@
-"""Clase Datejust / Oyster: cajas, biseles, esferas y extensibles hechos sobre las piezas propias de Leo.
+"""Clase Datejust / Oyster: cajas con su bisel (una sola pieza), esferas y extensibles hechos sobre las piezas propias de Leo.
 
 Base: caja, manecillas, fecha y extensibles del Day-Date (misma forma de caja). Sin fotos de terceros.
 Lienzo 1000 x 2000, centro de la esfera en 500,1000.
@@ -38,7 +38,13 @@ def load(n):
     return a[..., :3], a[..., 3]
 
 
+PIEZAS = {}  # cajas y biseles sueltos, solo para armar la caja completa
+
+
 def save(n, rgb, a):
+    if n.startswith(("case-base", "bezel")):
+        PIEZAS[n] = np.array(rgb, np.float32), np.clip(a, 0, 255)[..., None] / 255
+        return
     Image.fromarray(np.dstack([np.clip(rgb, 0, 255), np.clip(a, 0, 255)]).astype(np.uint8)).save(OUT / f"{n}.webp", quality=90, method=6)
 
 
@@ -70,7 +76,7 @@ crown = soft((XX > 861) & (np.abs(YY - 1000) < 78), 0.6)
 for n_, m_, k_ in ((1, STEEL, None), (2, GOLDM, None), (3, ROSE, None), (4, STEEL, GOLDM), (5, STEEL, ROSE)):
     col = c if m_ is STEEL else gmap(Lc, m_)
     col = mix(col, gmap(dome * 0.72, m_), under)
-    save(f"case-dj-{n_:02d}", mix(col, gmap(Lc, k_), crown) if k_ else col, body)
+    save(f"case-base-{n_:02d}", mix(col, gmap(Lc, k_), crown) if k_ else col, body)
 
 ringA = a * np.clip((367 - RAD) / 1.5, 0, 1)
 inner = np.clip((311 - RAD) / 3, 0, 1)  # cristal y rehaut: los de la caja
@@ -128,6 +134,12 @@ for k in range(N):
 for i, k in enumerate(("acero", "oro", "rosa"), 7):
     flat = gmap(np.clip(dome * 0.8, 0, 255), METAL[k])
     save(f"bezel-dj-{i:02d}", mix(paste_rgba(flat, big, (120, 620, 880, 1380)), c, inner), ringS)
+
+# El bisel es parte de la caja (no se cambia): cada caja sale ya con el suyo, del color que le toca.
+for i, (k_, m_) in enumerate(((k_, m_) for k_ in range(1, 6) for m_ in range(3)), 1):
+    (r0, a0), (r1, a1) = PIEZAS[f"case-base-{k_:02d}"], PIEZAS[f"bezel-dj-{m_ * 3 + (0, 1, 2, 1, 2)[k_ - 1] + 1:02d}"]
+    a_ = a1 + a0 * (1 - a1)
+    save(f"case-dj-{i:02d}", (r1 * a1 + r0 * a0 * (1 - a1)) / np.maximum(a_, 1e-4), 255 * a_[..., 0])
 
 # ---------- extensibles ----------
 for src, dst in (("dd-02", "01"), ("dd-07", "02"), ("dd-08", "03"), ("dd-01", "06"), ("dd-09", "07"), ("dd-03", "08")):

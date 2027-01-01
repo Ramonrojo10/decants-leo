@@ -194,14 +194,24 @@ export const STEPS: Record<ClassId, Step[]> = {
   datejust: [
     {
       id: "case",
-      label: "Caja",
-      question: "¿Con qué caja empezamos?",
+      label: "Caja y bisel",
+      question: "¿Con qué caja y bisel empezamos?",
       options: list("datejust", [
-        ["dj-01", "Acero"],
-        ["dj-02", "Oro amarillo"],
-        ["dj-03", "Oro rosa"],
-        ["dj-04", "Acero · corona dorada"],
-        ["dj-05", "Acero · corona oro rosa"],
+        ["dj-01", "Acero · bisel acanalado"],
+        ["dj-02", "Acero · bisel liso"],
+        ["dj-03", "Acero · bisel piedras blancas"],
+        ["dj-04", "Oro amarillo · bisel acanalado"],
+        ["dj-05", "Oro amarillo · bisel liso"],
+        ["dj-06", "Oro amarillo · bisel piedras blancas"],
+        ["dj-07", "Oro rosa · bisel acanalado"],
+        ["dj-08", "Oro rosa · bisel liso"],
+        ["dj-09", "Oro rosa · bisel piedras blancas"],
+        ["dj-10", "Acero y oro amarillo · bisel acanalado"],
+        ["dj-11", "Acero y oro amarillo · bisel liso"],
+        ["dj-12", "Acero y oro amarillo · bisel piedras blancas"],
+        ["dj-13", "Acero y oro rosa · bisel acanalado"],
+        ["dj-14", "Acero y oro rosa · bisel liso"],
+        ["dj-15", "Acero y oro rosa · bisel piedras blancas"],
       ]),
     },
     {
@@ -266,22 +276,6 @@ export const STEPS: Record<ClassId, Step[]> = {
           ["dj-52", "Who cares, I'm already late"],
         ])),
       ],
-    },
-    {
-      id: "bezel",
-      label: "Bisel",
-      question: "¿Y el bisel?",
-      options: list("datejust", [
-        ["dj-01", "Acanalado · acero"],
-        ["dj-02", "Acanalado · oro amarillo"],
-        ["dj-03", "Acanalado · oro rosa"],
-        ["dj-04", "Liso · acero"],
-        ["dj-05", "Liso · oro amarillo"],
-        ["dj-06", "Liso · oro rosa"],
-        ["dj-07", "Piedras blancas · acero"],
-        ["dj-08", "Piedras blancas · oro amarillo"],
-        ["dj-09", "Piedras blancas · oro rosa"],
-      ]),
     },
     {
       id: "strap",
@@ -538,7 +532,7 @@ export const STEPS: Record<ClassId, Step[]> = {
 
 export const DEFAULT_PARTS: Record<ClassId, Build["parts"]> = {
   gmt: { case: "gmt-02", dial: "gmt-02", bezel: "gmt-02", bracelet: "gmt-02" },
-  datejust: { case: "dj-01", dial: "dj-01", bezel: "dj-01", strap: "dj-01" },
+  datejust: { case: "dj-01", dial: "dj-01", strap: "dj-01" },
   nautilus: { case: "naut-03", dial: "naut-02", strap: "naut-03" },
   santos: { case: "santos-08", dial: "santos-08", strap: "santos-08" },
   daytona: { case: "dt-02", dial: "dt-02", strap: "dt-02" },
@@ -651,15 +645,6 @@ export function layersOf(build: Build): Layer[] {
     ];
   }
   const cls = build.cls;
-  if (cls === "datejust") {
-    return [
-      { slot: "strap", src: src(cls, `strap-${p.strap}`) },
-      { slot: "case", src: src(cls, `case-${p.case}`) },
-      { slot: "dial", src: src(cls, `dial-${p.dial}`) },
-      { slot: "shadow", src: src(cls, "shadowdial") },
-      { slot: "bezel", src: src(cls, `bezel-${p.bezel}`) },
-    ];
-  }
   return [
     { slot: "strap", src: src(cls, `strap-${p.strap}`) },
     { slot: "dial", src: src(cls, `dial-${p.dial}`) },

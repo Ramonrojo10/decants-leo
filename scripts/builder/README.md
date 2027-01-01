@@ -24,7 +24,7 @@ Las fotos originales (864 x 1152, frontales, fondo blanco) están en `fotos-leo/
 
 ## Datejust / Oyster
 
-`datejust_variants.py` deriva todas las capas de `public/builder/leo/datejust/` de piezas de Leo ya separadas (Day-Date, GMT, Santos y Nautilus): cajas sin bisel, biseles aparte, 52 esferas y 17 extensibles. Orden de capas: correa, caja, esfera, sombra de esfera, bisel. Todo es combinable. La clase es `datejust` y la página `/datejust`. Enlace: `?arma=datejust.<caja>.<esfera>.<bisel>.<extensible>`. Uso: `PYTHONPATH=scripts/builder python3 scripts/builder/datejust_variants.py` (unos 4 minutos).
+`datejust_variants.py` deriva todas las capas de `public/builder/leo/datejust/` de piezas de Leo ya separadas (Day-Date, GMT, Santos y Nautilus): 15 cajas con su bisel (una sola pieza, sin paso de bisel), 52 esferas y 17 extensibles. Orden de capas: correa, esfera, sombra de esfera, caja. Todo es combinable. La clase es `datejust` y la página `/datejust`. Enlace: `?arma=datejust.<caja>.<esfera>.<extensible>`. Uso: `PYTHONPATH=scripts/builder python3 scripts/builder/datejust_variants.py` (unos 4 minutos).
 
 ## Nautilus con bisel de gemas
 

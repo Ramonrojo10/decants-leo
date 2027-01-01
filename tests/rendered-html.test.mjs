@@ -338,13 +338,13 @@ test("GMT / Submariner: versiones, biseles combinables y enlaces anteriores", as
 
 test("Datejust / Oyster: todo combinable y con todas sus capas", async () => {
   const og = async (q) => /api\/og\?arma=/.test(await (await render(`/datejust?arma=${q}`)).text());
-  assert.equal(await og("datejust.dj-02.dj-52.dj-09.dj-17"), true);
-  assert.equal(await og("datejust.dj-05.dj-36.dj-04.dj-09"), true);
-  assert.equal(await og("datejust.dj-06.dj-36.dj-04.dj-09"), false, "caja inexistente");
+  assert.equal(await og("datejust.dj-15.dj-52.dj-17"), true);
+  assert.equal(await og("datejust.dj-02.dj-36.dj-09"), true);
+  assert.equal(await og("datejust.dj-16.dj-36.dj-09"), false, "caja inexistente");
   const html = (await (await render("/datejust")).text()).replace(/<!-- -->/g, "");
-  assert.match(html, /39,780 combinaciones/);
+  assert.match(html, /13,260 combinaciones/);
   assert.match(html, />Datejust \/ Oyster<\/button>/);
-  const names = Object.entries({ case: 5, dial: 52, bezel: 9, strap: 17 }).flatMap(([type, count]) =>
+  const names = Object.entries({ case: 15, dial: 52, strap: 17 }).flatMap(([type, count]) =>
     Array.from({ length: count }, (_, i) => `${type}-dj-${String(i + 1).padStart(2, "0")}`));
   await Promise.all(["shadowdial", ...names].map((n) => access(new URL(`../public/builder/leo/datejust/${n}.webp`, import.meta.url))));
 });

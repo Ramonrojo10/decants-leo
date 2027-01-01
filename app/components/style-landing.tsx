@@ -30,9 +30,9 @@ export const STYLE_PAGES: Record<
     crumb: "Datejust / Oyster",
     title: "Seiko Mod estilo Datejust y Oyster en Tijuana",
     description:
-      "Arma tu Seiko Mod estilo Datejust u Oyster en Tijuana pieza por pieza: caja, esfera, bisel y extensible. Automático NH35, armado a mano por Leo y entrega en persona.",
+      "Arma tu Seiko Mod estilo Datejust u Oyster en Tijuana pieza por pieza: caja con bisel, esfera y extensible. Automático NH35, armado a mano por Leo y entrega en persona.",
     waMessage: "Hola Decants Leo. Quiero armar un Mod estilo Datejust u Oyster. ¿Me ayudan a elegir las piezas?",
-    intro: "En esta clase eliges caja, esfera, bisel y extensible o correa.",
+    intro: "En esta clase eliges caja con bisel, esfera y extensible o correa.",
   },
   nautilus: {
     slug: "nautilus",
