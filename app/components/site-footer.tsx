@@ -10,6 +10,7 @@ export function SiteFooter({ home = "" }: { home?: string }) {
         <a href={`${home}#hechos`}>Hechos</a>
         <a href={`${home}#mods`}>Mods</a>
         <a href="/gmt">Mod GMT / Submariner</a>
+        <a href="/datejust">Estilo Datejust / Oyster</a>
         <a href="/nautilus">Estilo Nautilus</a>
         <a href="/santos">Estilo Santos</a>
         <a href="/daytona">Estilo Daytona</a>

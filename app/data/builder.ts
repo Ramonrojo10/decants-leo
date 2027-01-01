@@ -1,6 +1,6 @@
 /**
- * Catálogo del armador de Seiko Mods: solo piezas propias de Leo, en cinco clases
- * (GMT, Nautilus, Santos, Daytona y Day-Date). Dentro de cada clase todo es combinable.
+ * Catálogo del armador de Seiko Mods: solo piezas propias de Leo, en seis clases
+ * (GMT / Submariner, Datejust / Oyster, Nautilus, Santos, Daytona y Day-Date). Dentro de cada clase todo es combinable.
  *
  * Cada capa de public/builder/leo/<clase> es una pieza real con el fondo
  * quitado, en el mismo lienzo de 1000 x 2000 px (1000 px = 48 mm, centro de la
@@ -9,7 +9,7 @@
  * salen de esas mismas capas con scripts/builder/santos_variants.py.
  */
 
-export type ClassId = "gmt" | "nautilus" | "santos" | "daytona" | "daydate";
+export type ClassId = "gmt" | "nautilus" | "santos" | "daytona" | "daydate" | "datejust";
 export type StepId = "case" | "dial" | "bezel" | "bracelet" | "strap";
 
 /** NH35 automático (el normal), NH34 con aguja GMT o cronógrafo VK63 mecacuarzo. */
@@ -26,6 +26,8 @@ export type PartOption = {
   movement?: Movement;
   /** Zurdo: corona a la izquierda y fecha a las 9; su caja y su esfera van juntas. */
   lefty?: boolean;
+  /** Subtítulo del selector bajo el que aparece (solo ordena, no limita combinaciones). */
+  group?: string;
 };
 
 export type Step = {
@@ -49,7 +51,7 @@ export const MOVEMENTS: Record<Movement, { family: string; spec: string }> = {
 };
 
 /** Donde hay variantes de color dibujadas sobre las piezas de Leo. */
-export const noteOf = (cls: ClassId) => (cls === "santos" || cls === "daydate" || cls === "gmt" ? "Vista ilustrativa · Leo confirma cada pieza" : FAMILY.note);
+export const noteOf = (cls: ClassId) => (cls === "santos" || cls === "daydate" || cls === "gmt" || cls === "datejust" ? "Vista ilustrativa · Leo confirma cada pieza" : FAMILY.note);
 
 /** Aviso del armador: solo en las clases donde la caja limita las esferas. */
 export const comboNoteOf = (cls: ClassId) =>
@@ -57,6 +59,7 @@ export const comboNoteOf = (cls: ClassId) =>
 
 export const CLASSES: { id: ClassId; label: string; name: string }[] = [
   { id: "gmt", label: "GMT / Submariner", name: "GMT / Submariner" },
+  { id: "datejust", label: "Datejust / Oyster", name: "Datejust / Oyster" },
   { id: "nautilus", label: "Nautilus", name: "Clase Nautilus" },
   { id: "santos", label: "Santos", name: "Clase Santos" },
   { id: "daytona", label: "Daytona", name: "Clase Daytona" },
@@ -72,6 +75,8 @@ const list = (cls: ClassId, items: [string, string][]) => items.map(([id, name])
 
 const crono = (cls: ClassId, items: [string, string][]): PartOption[] =>
   items.map(([id, name]) => ({ id, name, detail: "Cronógrafo VK63 mecacuarzo · caja y esfera de cronógrafo van juntas", movement: "vk" }));
+
+const grupo = (group: string, options: PartOption[]) => options.map((o) => ({ ...o, group }));
 
 const conAgujaGmt = (items: [string, string][]): PartOption[] =>
   list("gmt", items).map((o) => ({ ...o, movement: "nh34" }));
@@ -183,6 +188,123 @@ export const STEPS: Record<ClassId, Step[]> = {
         ["gmt-16", "Jubilee oro amarillo"],
         ["gmt-17", "Jubilee oro rosa"],
         ["gmt-18", "Caucho negro"],
+      ]),
+    },
+  ],
+  datejust: [
+    {
+      id: "case",
+      label: "Caja",
+      question: "¿Con qué caja empezamos?",
+      options: list("datejust", [
+        ["dj-01", "Acero"],
+        ["dj-02", "Oro amarillo"],
+        ["dj-03", "Oro rosa"],
+        ["dj-04", "Acero · corona dorada"],
+        ["dj-05", "Acero · corona oro rosa"],
+      ]),
+    },
+    {
+      id: "dial",
+      label: "Esfera",
+      question: "¿Qué esfera?",
+      options: [
+        ...grupo("Datejust", list("datejust", [
+          ["dj-01", "Azul"],
+          ["dj-02", "Negra"],
+          ["dj-03", "Gris pizarra"],
+          ["dj-04", "Plata"],
+          ["dj-05", "Verde olivo"],
+          ["dj-06", "Chocolate"],
+          ["dj-07", "Rosa"],
+          ["dj-08", "Azul con palmas"],
+          ["dj-09", "Gris, romanos"],
+          ["dj-10", "Azul hielo, romanos"],
+          ["dj-11", "Café, romanos"],
+          ["dj-12", "Verde, romanos"],
+          ["dj-13", "Plata, romanos"],
+          ["dj-14", "Gris, romanos verdes"],
+          ["dj-15", "Plata, romanos verdes"],
+          ["dj-16", "Aventurina azul, marcadores de piedras"],
+          ["dj-17", "Chocolate oro rosa, marcadores de piedras"],
+          ["dj-18", "Plata, marcadores de piedras"],
+          ["dj-19", "Verde, marcadores de piedras"],
+          ["dj-20", "Roja degradada con oro, marcadores de piedras"],
+          ["dj-21", "Gris a rayas, arábiga"],
+          ["dj-22", "Azul cielo, arábiga"],
+          ["dj-23", "Negra, arábiga"],
+          ["dj-24", "Azul rey, arábiga"],
+          ["dj-25", "Negra a rayas, arábiga"],
+          ["dj-26", "Verde olivo, arábiga"],
+          ["dj-27", "Nácar azul, arábiga"],
+          ["dj-28", "Plata a rayas, arábiga"],
+          ["dj-29", "Verde, arábiga"],
+          ["dj-30", "Plata 6 y 9"],
+          ["dj-31", "Negra, disco de 24 h decorativo"],
+          ["dj-32", "Café oro rosa, disco de 24 h decorativo"],
+          ["dj-33", "Verde olivo, disco de 24 h decorativo"],
+          ["dj-34", "Verde, disco de 24 h decorativo"],
+          ["dj-35", "Azul cielo, disco de 24 h decorativo"],
+        ])),
+        ...grupo("Oyster", list("datejust", [
+          ["dj-36", "Turquesa"],
+          ["dj-37", "Blanca"],
+          ["dj-38", "Amarilla"],
+          ["dj-39", "Naranja con fecha"],
+          ["dj-40", "Lila"],
+          ["dj-41", "Verde claro"],
+          ["dj-42", "Círculos de colores"],
+          ["dj-43", "Aventurina azul, con fecha"],
+          ["dj-44", "Negra 3-6-9"],
+          ["dj-45", "Blanca 3-6-9"],
+          ["dj-46", "Negra 3-6-9, segundero turquesa"],
+          ["dj-47", "Negra 3-6-9, números vintage"],
+          ["dj-48", "Negra salpicada 3-6-9"],
+          ["dj-49", "Luna, con fecha"],
+          ["dj-50", "Dunas de arena"],
+          ["dj-51", "Negra, segundero rayo naranja"],
+          ["dj-52", "Who cares, I'm already late"],
+        ])),
+      ],
+    },
+    {
+      id: "bezel",
+      label: "Bisel",
+      question: "¿Y el bisel?",
+      options: list("datejust", [
+        ["dj-01", "Acanalado · acero"],
+        ["dj-02", "Acanalado · oro amarillo"],
+        ["dj-03", "Acanalado · oro rosa"],
+        ["dj-04", "Liso · acero"],
+        ["dj-05", "Liso · oro amarillo"],
+        ["dj-06", "Liso · oro rosa"],
+        ["dj-07", "Piedras blancas · acero"],
+        ["dj-08", "Piedras blancas · oro amarillo"],
+        ["dj-09", "Piedras blancas · oro rosa"],
+      ]),
+    },
+    {
+      id: "strap",
+      label: "Extensible",
+      question: "¿Y el extensible?",
+      options: list("datejust", [
+        ["dj-01", "Jubilee acero"],
+        ["dj-02", "Jubilee oro amarillo"],
+        ["dj-03", "Jubilee oro rosa"],
+        ["dj-04", "Jubilee bicolor dorado"],
+        ["dj-05", "Jubilee bicolor oro rosa"],
+        ["dj-06", "President acero"],
+        ["dj-07", "President oro amarillo"],
+        ["dj-08", "President oro rosa"],
+        ["dj-09", "Oyster acero"],
+        ["dj-10", "Oyster oro amarillo"],
+        ["dj-11", "Oyster oro rosa"],
+        ["dj-12", "Oyster bicolor dorado"],
+        ["dj-13", "Oyster bicolor oro rosa"],
+        ["dj-14", "Piel negra"],
+        ["dj-15", "Piel café"],
+        ["dj-16", "Piel azul"],
+        ["dj-17", "Caucho negro"],
       ]),
     },
   ],
@@ -416,6 +538,7 @@ export const STEPS: Record<ClassId, Step[]> = {
 
 export const DEFAULT_PARTS: Record<ClassId, Build["parts"]> = {
   gmt: { case: "gmt-02", dial: "gmt-02", bezel: "gmt-02", bracelet: "gmt-02" },
+  datejust: { case: "dj-01", dial: "dj-01", bezel: "dj-01", strap: "dj-01" },
   nautilus: { case: "naut-03", dial: "naut-02", strap: "naut-03" },
   santos: { case: "santos-08", dial: "santos-08", strap: "santos-08" },
   daytona: { case: "dt-02", dial: "dt-02", strap: "dt-02" },
@@ -492,10 +615,12 @@ export function encodeBuild(build: Build) {
   return [build.cls, ...STEPS[build.cls].map((s) => build.parts[s.id])].join(".");
 }
 
+const isClass = (value: string): value is ClassId => CLASSES.some((c) => c.id === value);
+
 export function decodeBuild(value: string | null): Build | null {
   if (!value) return null;
   const [cls, ...ids] = value.split(".");
-  if (cls !== "gmt" && cls !== "nautilus" && cls !== "santos" && cls !== "daytona" && cls !== "daydate") return null;
+  if (!isClass(cls)) return null;
   const steps = STEPS[cls];
   if (ids.length !== steps.length) return null;
   const parts: Build["parts"] = {};
@@ -526,6 +651,15 @@ export function layersOf(build: Build): Layer[] {
     ];
   }
   const cls = build.cls;
+  if (cls === "datejust") {
+    return [
+      { slot: "strap", src: src(cls, `strap-${p.strap}`) },
+      { slot: "case", src: src(cls, `case-${p.case}`) },
+      { slot: "dial", src: src(cls, `dial-${p.dial}`) },
+      { slot: "shadow", src: src(cls, "shadowdial") },
+      { slot: "bezel", src: src(cls, `bezel-${p.bezel}`) },
+    ];
+  }
   return [
     { slot: "strap", src: src(cls, `strap-${p.strap}`) },
     { slot: "dial", src: src(cls, `dial-${p.dial}`) },

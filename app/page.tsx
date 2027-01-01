@@ -60,7 +60,8 @@ export default async function Home() {
         <WatchBuilder />
 
         <p className="style-links">
-          Páginas por estilo: <a href="/gmt">Mod GMT / Submariner</a> · <a href="/nautilus">Estilo Nautilus</a> ·{" "}
+          Páginas por estilo: <a href="/gmt">Mod GMT / Submariner</a> · <a href="/datejust">Estilo Datejust / Oyster</a> ·{" "}
+          <a href="/nautilus">Estilo Nautilus</a> ·{" "}
           <a href="/santos">Estilo Santos</a> · <a href="/daytona">Estilo Daytona</a> ·{" "}
           <a href="/day-date">Estilo Day-Date</a>
         </p>

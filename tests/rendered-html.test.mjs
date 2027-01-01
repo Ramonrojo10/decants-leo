@@ -80,6 +80,7 @@ test("keeps licensed audio, catalog assets, and disclosure copy in source", asyn
 
 const STYLE_PAGES = [
   ["gmt", "Mod GMT y Submariner en Tijuana"],
+  ["datejust", "Mod estilo Datejust y Oyster en Tijuana"],
   ["nautilus", "Mod estilo Nautilus en Tijuana"],
   ["santos", "Mod estilo Santos en Tijuana"],
   ["daytona", "Mod estilo Daytona en Tijuana"],
@@ -229,7 +230,7 @@ test("/api/version returns JSON without caching and the watcher stays inert loca
 });
 
 test("the word Seiko never shows in page content, only in head metadata", async () => {
-  for (const path of ["/", "/gmt", "/nautilus", "/santos", "/daytona", "/day-date"]) {
+  for (const path of ["/", "/gmt", "/datejust", "/nautilus", "/santos", "/daytona", "/day-date"]) {
     const html = await (await render(path)).text();
     assert.match(html, /<title>[^<]*Seiko Mod/i, path);
     const body = html
@@ -333,6 +334,19 @@ test("GMT / Submariner: versiones, biseles combinables y enlaces anteriores", as
   const html = (await (await render("/gmt")).text()).replace(/<!-- -->/g, "");
   assert.match(html, /35,136 combinaciones/);
   assert.match(html, /NH34/);
+});
+
+test("Datejust / Oyster: todo combinable y con todas sus capas", async () => {
+  const og = async (q) => /api\/og\?arma=/.test(await (await render(`/datejust?arma=${q}`)).text());
+  assert.equal(await og("datejust.dj-02.dj-52.dj-09.dj-17"), true);
+  assert.equal(await og("datejust.dj-05.dj-36.dj-04.dj-09"), true);
+  assert.equal(await og("datejust.dj-06.dj-36.dj-04.dj-09"), false, "caja inexistente");
+  const html = (await (await render("/datejust")).text()).replace(/<!-- -->/g, "");
+  assert.match(html, /39,780 combinaciones/);
+  assert.match(html, />Datejust \/ Oyster<\/button>/);
+  const names = Object.entries({ case: 5, dial: 52, bezel: 9, strap: 17 }).flatMap(([type, count]) =>
+    Array.from({ length: count }, (_, i) => `${type}-dj-${String(i + 1).padStart(2, "0")}`));
+  await Promise.all(["shadowdial", ...names].map((n) => access(new URL(`../public/builder/leo/datejust/${n}.webp`, import.meta.url))));
 });
 
 test("Relojes guardados: el respaldo valida, no repite y se lee de la cookie", async () => {

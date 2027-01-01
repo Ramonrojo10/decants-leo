@@ -23,6 +23,17 @@ export const STYLE_PAGES: Record<
     waMessage: "Hola Decants Leo. Quiero armar un Mod GMT o Submariner. ¿Me ayudan a elegir las piezas?",
     intro: "Eliges si lo quieres GMT, con aguja GMT, o Submariner, sin ella; y luego caja, esfera, bisel y extensible.",
   },
+  datejust: {
+    slug: "datejust",
+    h1: "Mod estilo Datejust y Oyster en Tijuana",
+    short: "Estilo Datejust / Oyster",
+    crumb: "Datejust / Oyster",
+    title: "Seiko Mod estilo Datejust y Oyster en Tijuana",
+    description:
+      "Arma tu Seiko Mod estilo Datejust u Oyster en Tijuana pieza por pieza: caja, esfera, bisel y extensible. Automático NH35, armado a mano por Leo y entrega en persona.",
+    waMessage: "Hola Decants Leo. Quiero armar un Mod estilo Datejust u Oyster. ¿Me ayudan a elegir las piezas?",
+    intro: "En esta clase eliges caja, esfera, bisel y extensible o correa.",
+  },
   nautilus: {
     slug: "nautilus",
     h1: "Mod estilo Nautilus en Tijuana",
@@ -117,7 +128,7 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
   const isGmt = cls === "gmt";
   const comboText = combos.toLocaleString("es-MX");
   const others = (Object.keys(STYLE_PAGES) as ClassId[]).filter((id) => id !== cls);
-  const styleName = cls === "gmt" ? "GMT o Submariner" : `estilo ${page.crumb.replace("Estilo ", "")}`;
+  const styleName = cls === "gmt" ? "GMT o Submariner" : cls === "datejust" ? "estilo Datejust u Oyster" : `estilo ${page.crumb.replace("Estilo ", "")}`;
 
   const faqs = [
     {

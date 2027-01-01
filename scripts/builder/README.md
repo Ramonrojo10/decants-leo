@@ -1,6 +1,6 @@
 # Armador de Seiko Mods: piezas de Leo
 
-El armador usa solo piezas propias de Leo, en cinco clases: GMT, Nautilus, Santos, Daytona y Day-Date.
+El armador usa solo piezas propias de Leo, en seis clases: GMT, Datejust / Oyster, Nautilus, Santos, Daytona y Day-Date.
 
 1. Las fotos originales están en `fotos-leo/` (fuera de la web). Se separan en capas PNG transparentes con `leo_gmt_batch.py` / `leo_gmt_split.py` (GMT) y `leo_nautilus_split.py` (Nautilus). Todas las capas comparten un lienzo de 1000 x 2000 px (1000 px = 48 mm, centro de la esfera en 500,1000), así que se apilan sin desplazamientos.
 2. `export_leo_parts.py` exporta las piezas elegidas a `public/builder/leo/<clase>/<tipo>-<id>.webp` (WebP q85 con alfa). Incluye la sombra de contacto del bisel GMT recortada al metal de cada caja.
@@ -21,6 +21,10 @@ Las fotos originales están en `fotos-leo/daytona/`. `leo_daytona_split.py` las 
 ## Day-Date
 
 Las fotos originales (864 x 1152, frontales, fondo blanco) están en `fotos-leo/daydate/originales/`. `leo_daydate_split.py` las separa en capas y las escribe en `public/builder/leo/daydate/` como `case-dd-<id>.webp`, `dial-dd-<id>.webp`, `strap-dd-<id>.webp` y `shadowdial.webp`; las hojas de revisión (`catalogo.jpg`, `mezclas.jpg`, sobre fondo negro) quedan en `fotos-leo/daydate/partes/`. El bisel acanalado es parte de la caja (no hay paso de bisel) y los eslabones entre las asas son de la capa de extensible, porque la pieza central cambia entre President y Jubilee. Para igualar las fotos (escalas distintas) cada una se endereza con el borde interior del bisel, ajustado como elipse y llevado a un círculo en 500,1000; el borde exterior del bisel se iguala en radio y la esfera se centra con su propio anillo de minutero (queda en el eje de las manecillas) y se corta fuera de él. Fuentes: cajas acero = 05, oro amarillo = 07, oro rosa = 08; extensibles President acero 01, President oro rosa 03, Jubilee acero 02, Jubilee oro amarillo 07, Jubilee oro rosa 08; esferas 01 a 08. La clase del armador es `daydate` y la página es `/day-date`. Enlace para compartir: `?arma=daydate.<caja>.<esfera>.<extensible>`. Uso: `python scripts/builder/leo_daydate_split.py [export|sheets|all]`.
+
+## Datejust / Oyster
+
+`datejust_variants.py` deriva todas las capas de `public/builder/leo/datejust/` de piezas de Leo ya separadas (Day-Date, GMT, Santos y Nautilus): cajas sin bisel, biseles aparte, 52 esferas y 17 extensibles. Orden de capas: correa, caja, esfera, sombra de esfera, bisel. Todo es combinable. La clase es `datejust` y la página `/datejust`. Enlace: `?arma=datejust.<caja>.<esfera>.<bisel>.<extensible>`. Uso: `PYTHONPATH=scripts/builder python3 scripts/builder/datejust_variants.py` (unos 4 minutos).
 
 ## Nautilus con bisel de gemas
 

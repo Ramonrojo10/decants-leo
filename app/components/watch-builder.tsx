@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import {
   CLASSES,
   DEFAULT_PARTS,
@@ -435,11 +435,12 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
                 <p className="builder-combo-note">{comboNoteOf(build.cls)}</p>
               )}
               <div className="option-grid" role="radiogroup" aria-label={step.label}>
-                {optionsFor(build, step).map((option) => {
+                {optionsFor(build, step).map((option, i, all) => {
                   const selected = build.parts[step.id] === option.id;
                   return (
+                    <Fragment key={option.id}>
+                    {option.group && option.group !== all[i - 1]?.group && <p className="option-group">{option.group}</p>}
                     <button
-                      key={option.id}
                       role="radio"
                       aria-checked={selected}
                       className={`option ${selected ? "is-selected" : ""}`}
@@ -457,6 +458,7 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
                       </span>
                       {selected && <Check size={16} className="option-check" />}
                     </button>
+                    </Fragment>
                   );
                 })}
               </div>

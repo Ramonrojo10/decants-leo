@@ -879,6 +879,17 @@ p {
   gap: 10px;
 }
 
+.option-group {
+  grid-column: 1 / -1;
+  margin: 10px 0 0;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.option-group:first-child {
+  margin-top: 0;
+}
+
 .option {
   position: relative;
   display: flex;

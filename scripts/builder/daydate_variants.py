@@ -50,7 +50,8 @@ STEEL = [(0, (6, 7, 8)), (255, (250, 251, 252))]
 # ---------- extensible President oro amarillo: forma del President de acero, tono del Jubilee oro ----------
 c, a = load("strap-dd-01")
 GOLDM = [(0, (22, 13, 3)), (60, (96, 68, 24)), (130, (184, 145, 72)), (195, (232, 201, 130)), (255, (255, 246, 214))]
-save("strap-dd-09", gmap(lum(c), GOLDM), a)
+if __name__ == "__main__":
+    save("strap-dd-09", gmap(lum(c), GOLDM), a)
 
 # ---------- esferas ----------
 base, alpha = load("dial-dd-01")
@@ -198,9 +199,10 @@ BLACK = paint((6, 6, 7), (19, 19, 21), (72, 72, 76), 1.1)
 CHOC = paint((36, 14, 7), (104, 50, 30), (196, 122, 88), 1.05)
 CHAMP = paint((128, 92, 38), (206, 166, 92), (250, 226, 166), 0.75)
 
-dial("dial-dd-09", GREEN, STEEL)
-dial("dial-dd-10", BLACK, GOLD)
-dial("dial-dd-11", OLIVE, ROSE, kind="roman")
-dial("dial-dd-12", CHOC, ROSE, kind="roman")
-dial("dial-dd-13", CHAMP, GOLD, text=(74, 48, 16), kind="roman")
-dial("dial-dd-14", CHOC, ROSE, kind="baguette", stone=STEEL)
+if __name__ == "__main__":
+    dial("dial-dd-09", GREEN, STEEL)
+    dial("dial-dd-10", BLACK, GOLD)
+    dial("dial-dd-11", OLIVE, ROSE, kind="roman")
+    dial("dial-dd-12", CHOC, ROSE, kind="roman")
+    dial("dial-dd-13", CHAMP, GOLD, text=(74, 48, 16), kind="roman")
+    dial("dial-dd-14", CHOC, ROSE, kind="baguette", stone=STEEL)
