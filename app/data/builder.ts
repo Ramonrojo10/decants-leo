@@ -151,6 +151,8 @@ export const STEPS: Record<ClassId, Step[]> = {
         ["gmt-12", "Coke (negro y rojo)"],
         ["gmt-13", "Negro y gris, oro rosa"],
         ["gmt-14", "Acero 24 h"],
+        ["gmt-16", "Negro mate 24 h"],
+        ["gmt-17", "Negro mate 24 h, borde PVD"],
         ["sub-01", "60 min · negro"],
         ["sub-02", "60 min · azul"],
         ["sub-03", "60 min · verde"],

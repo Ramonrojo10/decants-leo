@@ -171,7 +171,7 @@ MARKS = dive_marks()
 PIP = disc(500, 638, 10.5)
 
 
-def bezel(name, insert, marks, edge_src="bezel-gmt-02", edge=None, matte=False, m=MARKS, pip=True):
+def bezel(name, insert, marks, edge_src="bezel-gmt-02", edge=None, matte=False, m=MARKS, pip=True, relief=1.0):
     e, ea = load(edge_src)
     base = gmap(lum(e), edge) if edge else gmap(lum(e), STEEL) if edge_src == "bezel-gmt-02" else e
     v = 1 + (np.clip(gloss, 0.3, 2.2) - 1) * 0.42
@@ -185,7 +185,7 @@ def bezel(name, insert, marks, edge_src="bezel-gmt-02", edge=None, matte=False, 
         hi = np.clip(m - ndi.shift(m, (2, 2), order=1), 0, 1)
         lo = np.clip(m - ndi.shift(m, (-2, -2), order=1), 0, 1)
         face = gmap(np.clip(v * 100 + 18 * np.sin(np.radians(ANG * 3)), 0, 255), [(60, tuple(k * 0.7 for k in marks)), (100, marks), (160, tuple(min(255, k * 1.35) for k in marks))])
-        face = face + hi[..., None] * 70 - lo[..., None] * 60
+        face = face + (hi[..., None] * 70 - lo[..., None] * 60) * relief
         ins = ins * (1 - 0.5 * soft(ndi.shift(m, (3, 2), order=1), 1.6))[..., None]
         ins = mix(ins, face, m)
     else:
@@ -223,6 +223,11 @@ br = ndi.gaussian_filter1d(np.random.default_rng(2).normal(0, 1, 5760), 2, mode=
 sv = 176 + 30 * np.cos(np.radians(2 * ANG - 60)) + 5 * np.interp(ANG, np.arange(5760) / 16, br / br.std())
 sv = sv * (1 - 0.4 * np.exp(-(((RAD - R_OUT + 1) / 2.6) ** 2)) - 0.3 * np.exp(-(((RAD - R_IN - 1) / 3) ** 2)))
 save("bezel-gmt-14", mix(gmap(L2, STEEL), mix(np.dstack([sv, sv, sv + 2]), solid((20, 20, 22)), white_m), inside), BA2)  # acero 24 h
+
+# negro mate 24 h: fondo gris mate y números negros en relieve (con borde de acero y con borde PVD)
+mate24 = dict(matte=True, m=white_m, pip=False, relief=0.55)
+bezel("bezel-gmt-16", (72, 73, 76), (17, 17, 19), **mate24)
+bezel("bezel-gmt-17", (72, 73, 76), (17, 17, 19), edge=PVD, **mate24)
 
 # ---------- carátulas ----------
 M, MA = load("dial-gmt-11")

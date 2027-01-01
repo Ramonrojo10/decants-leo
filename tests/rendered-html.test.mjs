@@ -331,7 +331,7 @@ test("GMT / Submariner: versiones, biseles combinables y enlaces anteriores", as
   assert.equal(await og("gmt.gmt-15.sub-01.sub-01.gmt-02"), false, "caja zurda con esfera normal");
   assert.equal(await og("gmt.gmt-02.sub-12.sub-01.gmt-02"), false, "caja normal con esfera zurda");
   const html = (await (await render("/gmt")).text()).replace(/<!-- -->/g, "");
-  assert.match(html, /32,208 combinaciones/);
+  assert.match(html, /35,136 combinaciones/);
   assert.match(html, /NH34/);
 });
 
