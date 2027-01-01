@@ -33,7 +33,7 @@ test("renders the Decants Leo storefront and production metadata", async () => {
   assert.match(html, /<title>Decants Leo · Seiko Mods en Tijuana \| Arma tu reloj<\/title>/i);
   assert.match(html, /El tiempo,/);
   assert.match(html, /Stock seleccionado/);
-  assert.match(html, /Desde \$4,000 MXN/);
+  assert.match(html, /Rondan los \$4,000 pesos/);
   assert.match(html, /50% de anticipo/);
   assert.match(html, /Santos/);
   assert.match(html, /<link rel="canonical" href="https:\/\/decantsleo\.online\/?"/i);

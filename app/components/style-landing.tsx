@@ -5,7 +5,7 @@ import { VisitTracker } from "./visit-tracker";
 import { WatchBuilder } from "./watch-builder";
 import { ArrowUpRight, WhatsApp } from "./icons";
 import { STEPS, combosOf, type ClassId } from "../data/builder";
-import { DEPOSIT_NOTE, PRICE_FROM, PRICE_NOTE, SITE_URL, whatsappLink } from "../lib/site";
+import { DEPOSIT_NOTE, PRICE_AROUND, PRICE_NOTE, SITE_URL, whatsappLink } from "../lib/site";
 import { withSharedBuild } from "../lib/share-meta";
 
 export const STYLE_PAGES: Record<
@@ -157,7 +157,7 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
     },
     {
       q: "¿Cuánto cuesta?",
-      a: `${PRICE_FROM}. ${PRICE_NOTE} ${DEPOSIT_NOTE}`,
+      a: `${PRICE_AROUND} ${PRICE_NOTE}. ${DEPOSIT_NOTE}`,
     },
     {
       q: "¿Dónde se entrega?",

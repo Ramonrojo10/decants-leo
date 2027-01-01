@@ -686,16 +686,26 @@ p {
   color: #c9c7c1;
 }
 
-.builder-head .builder-price {
-  grid-column: 1 / -1;
-  max-width: 60ch;
+.text-lines {
+  display: grid;
+  gap: 14px;
 }
 
-.builder-head .builder-price b {
+.price-line b,
+.price-line span {
   display: block;
+}
+
+.price-line b {
   color: #fff;
   font-size: 1.25em;
   font-weight: 600;
+}
+
+.price-line span,
+.spec-table small {
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .builder-head .builder-proto {

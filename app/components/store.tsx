@@ -11,7 +11,7 @@ import {
   useState,
 } from "react";
 import { coverOf, galleryOf, type Product } from "../data/products";
-import { GENERAL_MESSAGE, PRICE_FROM, whatsappLink } from "../lib/site";
+import { GENERAL_MESSAGE, PRICE_AROUND, PRICE_NOTE, whatsappLink } from "../lib/site";
 import { track } from "../lib/track";
 import { ArrowUpRight, Close, WhatsApp } from "./icons";
 
@@ -183,7 +183,7 @@ export function StoreProvider({ children, products = [] }: { children: React.Rea
               {detail.description && <p className="sheet-note">{detail.description}</p>}
               <dl className="spec-table">
                 {detail.reference && <div><dt>Referencia</dt><dd>{detail.reference}</dd></div>}
-                <div><dt>Precio</dt><dd>{detail.price || `${PRICE_FROM} · varía según el modelo`}</dd></div>
+                <div><dt>Precio</dt><dd>{detail.price || <>{PRICE_AROUND}<br /><small>{PRICE_NOTE}</small></>}</dd></div>
                 <div><dt>Entrega</dt><dd>Se confirma al solicitar</dd></div>
               </dl>
               <div className="sheet-actions">

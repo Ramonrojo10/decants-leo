@@ -4,7 +4,7 @@
 
 import { useRef, useState } from "react";
 import { categoriesOf, coverOf, isInStock, type Product } from "../data/products";
-import { PRICE_FROM, PRICE_NOTE, whatsappLink } from "../lib/site";
+import { PRICE_AROUND, PRICE_NOTE, whatsappLink } from "../lib/site";
 import { Check, Heart, Plus, WhatsApp } from "./icons";
 import { useStore } from "./store";
 
@@ -31,10 +31,14 @@ export function Catalog({ products: all }: { products: Product[] }) {
     <section className="stock" id="stock">
       <div className="stock-head">
         <h2>Stock seleccionado</h2>
-        <p>
-          Lo que está listo para entregarse en Tijuana. {PRICE_FROM}. {PRICE_NOTE} Te
-          confirmamos precio, componentes y disponibilidad por mensaje antes de comprar.
-        </p>
+        <div className="text-lines">
+          <p>Lo que está listo para entregarse en Tijuana.</p>
+          <p className="price-line">
+            <b>{PRICE_AROUND}</b>
+            <span>{PRICE_NOTE}</span>
+          </p>
+          <p>Te confirmamos precio, componentes y disponibilidad por mensaje antes de comprar.</p>
+        </div>
       </div>
 
       <div className="stock-bar" ref={barRef}>

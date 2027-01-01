@@ -25,7 +25,7 @@ import {
   type ClassId,
   type StepId,
 } from "../data/builder";
-import { DEPOSIT_NOTE, PRICE_FROM, PRICE_NOTE, whatsappLink, SITE_URL } from "../lib/site";
+import { DEPOSIT_NOTE, PRICE_AROUND, PRICE_NOTE, whatsappLink, SITE_URL } from "../lib/site";
 import { track } from "../lib/track";
 import { cleanSaved, readBackup, readLocal, SAVED_KEY, SAVED_MAX, writeBackup, writeLocal } from "../lib/saved-builds";
 import { ArrowUpRight, Check, WhatsApp } from "./icons";
@@ -326,13 +326,15 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
     <section className={`builder ${showsRender ? "has-render" : ""}`} id="arma" aria-labelledby="arma-title">
       <div className="builder-head">
         <h2 id="arma-title">Arma tu Mod</h2>
-        <p>
-          Elige cada pieza y mira cómo queda. Leo lo arma a mano y te confirma componentes y
-          precio antes de empezar.
-        </p>
-        <p className="builder-price">
-          <b>{PRICE_FROM}</b> {PRICE_NOTE} {DEPOSIT_NOTE}
-        </p>
+        <div className="text-lines">
+          <p>Elige cada pieza y mira cómo queda.</p>
+          <p>Leo lo arma a mano y te confirma componentes y precio antes de empezar.</p>
+          <p className="price-line">
+            <b>{PRICE_AROUND}</b>
+            <span>{PRICE_NOTE}</span>
+          </p>
+          <p>{DEPOSIT_NOTE}</p>
+        </div>
         <p className="builder-proto">{noteOf(build.cls)}</p>
       </div>
 
