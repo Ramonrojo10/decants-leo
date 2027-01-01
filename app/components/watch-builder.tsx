@@ -431,8 +431,8 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
           {active < SUMMARY ? (
             <div className="builder-options" key={step.id}>
               <h3>{step.question}</h3>
-              {(step.id === "case" || step.id === "dial") && comboNoteOf(build.cls) && (
-                <p className="builder-combo-note">{comboNoteOf(build.cls)}</p>
+              {(step.id === "case" || step.id === "dial") && comboNoteOf(build) && (
+                <p className="builder-combo-note">{comboNoteOf(build)}</p>
               )}
               <div className="option-grid" role="radiogroup" aria-label={step.label}>
                 {optionsFor(build, step).map((option, i, all) => {

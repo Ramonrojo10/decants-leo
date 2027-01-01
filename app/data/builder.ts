@@ -54,8 +54,12 @@ export const MOVEMENTS: Record<Movement, { family: string; spec: string }> = {
 export const noteOf = (cls: ClassId) => (cls === "santos" || cls === "daydate" || cls === "gmt" || cls === "datejust" ? "Vista ilustrativa · Leo confirma cada pieza" : FAMILY.note);
 
 /** Aviso del armador: solo en las clases donde la caja limita las esferas. */
-export const comboNoteOf = (cls: ClassId) =>
-  cls === "santos" ? "En los modelos cronógrafo, las opciones de carátula son limitadas." : null;
+export const comboNoteOf = (build: Build) => {
+  if (build.cls === "santos") return "En los modelos cronógrafo, las opciones de carátula son limitadas.";
+  // en GMT / Submariner solo al elegir la caja zurda
+  if (optionOf(build.cls, "case", build.parts.case!).lefty) return "En los modelos zurdos, las opciones de carátula son limitadas.";
+  return null;
+};
 
 export const CLASSES: { id: ClassId; label: string; name: string }[] = [
   { id: "gmt", label: "GMT / Submariner", name: "GMT / Submariner" },
