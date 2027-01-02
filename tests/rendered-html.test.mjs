@@ -50,7 +50,7 @@ test("renders the Decants Leo storefront and production metadata", async () => {
 
 test("keeps licensed audio, catalog assets, and disclosure copy in source", async () => {
   const sources = [
-    "../app/page.tsx",
+    "../app/components/home-page.tsx",
     "../app/components/header.tsx",
     "../app/components/store.tsx",
     "../app/lib/site.ts",
@@ -393,4 +393,31 @@ test("Relojes guardados: el respaldo valida, no repite y se lee de la cookie", a
   assert.deepEqual((await back.json()).armados, [a, b]);
   assert.match((await post({ armados: [] })).headers.get("set-cookie"), /Max-Age=0/);
   assert.equal((await post({ armados: "no" })).status, 400);
+});
+
+test("Inglés: portada y estilos en /en, sin textos en español y con enlaces entre idiomas", async () => {
+  const source = await readFile(new URL("../app/data/builder.ts", import.meta.url), "utf8");
+  const i18n = await readFile(new URL("../app/lib/i18n.ts", import.meta.url), "utf8");
+  const names = [...source.matchAll(/\["[a-z]+-[0-9a-z]+", ("[^"]+")\]/g)].map((m) => m[1]);
+  assert.ok(names.length > 300);
+  const missing = [...new Set(names)].filter((name) => !i18n.includes(`  ${name}: `));
+  assert.deepEqual(missing, [], "piezas sin traducir en app/lib/i18n.ts");
+
+  for (const path of ["", "/gmt", "/datejust", "/nautilus", "/santos", "/daytona", "/day-date"]) {
+    const response = await render(`/en${path}`);
+    assert.equal(response.status, 200, path);
+    const html = (await response.text()).replace(/<!-- -->/g, "");
+    assert.match(html, /<div lang="en"/);
+    assert.ok(html.includes(`href="https://decantsleo.online/en${path}"`), `canonical ${path}`);
+    assert.match(html, /hrefLang="es-MX"/i);
+    const body = html.slice(html.indexOf('<div lang="en"')).replace(/<script[\s\S]*?<\/script>/g, "");
+    const words = body.match(/[^<>"]*\b(?:Acero|Esfera|Correa|Caja|Extensible|Bisel|combinaciones|Enviar|Siguiente|entrega|Hola|quiero|reloj|relojes|pesos mexicanos|Movimiento|Precio|Resumen)\b[^<>"]*/g) ?? [];
+    assert.deepEqual(words, [], `español en /en${path}`);
+    assert.match(html, /coming soon/);
+  }
+  const es = await (await render("/gmt")).text();
+  assert.match(es, /hrefLang="en"/i);
+  assert.match(es, /Mod GMT y Submariner en Tijuana/);
+  const shared = await (await render("/en?arma=nautilus.naut-26.naut-29.naut-16")).text();
+  assert.match(shared, /My custom Nautilus style build/);
 });

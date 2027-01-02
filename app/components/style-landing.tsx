@@ -5,8 +5,11 @@ import { VisitTracker } from "./visit-tracker";
 import { WatchBuilder } from "./watch-builder";
 import { ArrowUpRight, WhatsApp } from "./icons";
 import { STEPS, combosOf, type ClassId } from "../data/builder";
-import { DEPOSIT_NOTE, PRICE_AROUND, PRICE_NOTE, SITE_URL, whatsappLink } from "../lib/site";
+import { US_NOTE, DEPOSIT_NOTE, PRICE_AROUND, PRICE_NOTE, SITE_URL, whatsappLink } from "../lib/site";
+import { languagesOf, pathIn, tr, type Lang } from "../lib/i18n";
 import { withSharedBuild } from "../lib/share-meta";
+import { LangProvider } from "./lang";
+import { faqsEn, heroEn, STYLE_PAGES_EN } from "./style-landing-en";
 
 export const STYLE_PAGES: Record<
   ClassId,
@@ -88,21 +91,21 @@ const GROUP_TITLES: Record<string, string> = {
   strap: "Extensibles y correas",
 };
 
-export function metadataFor(cls: ClassId) {
-  const page = STYLE_PAGES[cls];
-  const url = `/${page.slug}`;
-  const image = { url: "/og.jpg", width: 1200, height: 630, alt: "Decants Leo: Seiko Mods, relojes y accesorios en Tijuana" };
+export function metadataFor(cls: ClassId, lang: Lang = "es") {
+  const page = lang === "en" ? { ...STYLE_PAGES[cls], ...STYLE_PAGES_EN[cls] } : STYLE_PAGES[cls];
+  const url = pathIn(lang, `/${page.slug}`);
+  const image = { url: "/og.jpg", width: 1200, height: 630, alt: lang === "en" ? "Decants Leo: custom watch mods built in Tijuana" : "Decants Leo: Seiko Mods, relojes y accesorios en Tijuana" };
   return {
     title: page.title,
     description: page.description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, languages: languagesOf(`/${page.slug}`) },
     openGraph: {
       title: `${page.title} · Decants Leo`,
       description: page.description,
       url,
       siteName: "Decants Leo",
       type: "website" as const,
-      locale: "es_MX",
+      locale: lang === "en" ? "en_US" : "es_MX",
       images: [image],
     },
     twitter: {
@@ -114,12 +117,16 @@ export function metadataFor(cls: ClassId) {
   };
 }
 
-export async function generateStyleMetadata(cls: ClassId, searchParams: Promise<{ arma?: string | string[] }>) {
-  return withSharedBuild(metadataFor(cls), (await searchParams).arma);
+export async function generateStyleMetadata(cls: ClassId, searchParams: Promise<{ arma?: string | string[] }>, lang: Lang = "es") {
+  return withSharedBuild(metadataFor(cls, lang), (await searchParams).arma, lang);
 }
 
-export function StyleLanding({ cls }: { cls: ClassId }) {
-  const page = STYLE_PAGES[cls];
+export function StyleLanding({ cls, lang = "es" }: { cls: ClassId; lang?: Lang }) {
+  const en = lang === "en";
+  const t = (text: string) => tr(lang, text);
+  const pageIn = (id: ClassId) => (en ? { ...STYLE_PAGES[id], ...STYLE_PAGES_EN[id] } : STYLE_PAGES[id]);
+  const page = pageIn(cls);
+  const home = pathIn(lang, "");
   const steps = STEPS[cls];
   const combos = combosOf(cls);
   const hasCrono = cls === "santos";
@@ -127,11 +134,11 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
   const isDaytona = cls === "daytona";
   const isGmt = cls === "gmt";
   const isNautilus = cls === "nautilus";
-  const comboText = combos.toLocaleString("es-MX");
+  const comboText = combos.toLocaleString(en ? "en-US" : "es-MX");
   const others = (Object.keys(STYLE_PAGES) as ClassId[]).filter((id) => id !== cls);
   const styleName = cls === "gmt" ? "GMT o Submariner" : cls === "datejust" ? "estilo Datejust u Oyster" : `estilo ${page.crumb.replace("Estilo ", "")}`;
 
-  const faqs = [
+  const faqs = en ? faqsEn(cls, comboText) : [
     {
       q: "¿Qué movimiento usa?",
       a: hasCrono
@@ -182,27 +189,29 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Inicio", item: `${SITE_URL}/` },
-          { "@type": "ListItem", position: 2, name: page.crumb, item: `${SITE_URL}/${page.slug}` },
+          { "@type": "ListItem", position: 1, name: en ? "Home" : "Inicio", item: `${SITE_URL}${home}` },
+          { "@type": "ListItem", position: 2, name: page.crumb, item: `${SITE_URL}${pathIn(lang, `/${page.slug}`)}` },
         ],
       },
     ],
   };
 
   return (
+    <LangProvider lang={lang} path={`/${page.slug}`}>
     <StoreProvider>
       <VisitTracker />
-      <Header home="/" />
+      <Header home={home} />
       <main>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
         <section className="style-hero">
-          <nav className="style-crumbs" aria-label="Ruta">
-            <a href="/">Inicio</a> › <span>{page.crumb}</span>
+          <nav className="style-crumbs" aria-label={en ? "Breadcrumb" : "Ruta"}>
+            <a href={home}>{en ? "Home" : "Inicio"}</a> › <span>{page.crumb}</span>
           </nav>
           <h1>{page.h1}</h1>
+          {en ? heroEn(cls).map((text) => <p key={text}>{text}</p>) : <>
           <p>
             Leo arma cada reloj a mano en Tijuana, {hasCrono ? "con movimiento automático NH35 o cronógrafo VK63 mecacuarzo" : isDayDate ? "sobre movimiento automático Miyota 8285" : isDaytona ? "con cronógrafo VK63 mecacuarzo" : isGmt ? "con movimiento automático NH34 (GMT) o NH35 (Submariner)" : isNautilus ? "sobre movimiento automático NH35, NH38 (corazón abierto) o NH72 (skeleton)" : "sobre movimiento automático NH35"}. Es un
             Mod {styleName}: una pieza personalizada, inspirada en ese estilo, sin afiliación con la
@@ -212,22 +221,23 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
             {hasCrono ? "En los modelos cronógrafo, las opciones de carátula son limitadas. Las correas les quedan a todas las cajas." : "Todas las piezas de la clase son combinables."} {page.intro} Leo confirma componentes y
             precio por WhatsApp antes de empezar, y la entrega es en persona en Tijuana.
           </p>
+          </>}
         </section>
 
         <WatchBuilder initialClass={cls} />
 
         <section className="style-options" aria-labelledby="opciones-title">
-          <h2 id="opciones-title">Piezas disponibles · {page.crumb}</h2>
+          <h2 id="opciones-title">{en ? "Available parts" : "Piezas disponibles"} · {page.crumb}</h2>
           <p>
-            Hay {comboText} combinaciones posibles en esta clase. Estas son las opciones del armador.
+            {en ? `There are ${comboText} possible combinations in this style. These are the options in the builder.` : `Hay ${comboText} combinaciones posibles en esta clase. Estas son las opciones del armador.`}
           </p>
           <div className="style-options-grid">
             {steps.map((s) => (
               <div key={s.id}>
-                <h3>{GROUP_TITLES[s.id] ?? s.label}</h3>
+                <h3>{t(GROUP_TITLES[s.id] ?? s.label)}</h3>
                 <ul>
                   {s.options.map((o) => (
-                    <li key={o.id}>{o.name}</li>
+                    <li key={o.id}>{t(o.name)}</li>
                   ))}
                 </ul>
               </div>
@@ -236,7 +246,7 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
         </section>
 
         <section className="style-faq" aria-labelledby="faq-title">
-          <h2 id="faq-title">Preguntas frecuentes</h2>
+          <h2 id="faq-title">{en ? "Frequently asked questions" : "Preguntas frecuentes"}</h2>
           {faqs.map((f) => (
             <div key={f.q} className="style-faq-item">
               <h3>{f.q}</h3>
@@ -246,25 +256,26 @@ export function StyleLanding({ cls }: { cls: ClassId }) {
         </section>
 
         <section className="closing">
-          <h2>¿Listo para armarlo?</h2>
-          <p>Cuéntale a Leo qué piezas quieres. Te confirma componentes y precio antes de empezar.</p>
+          <h2>{en ? "Ready to build it?" : "¿Listo para armarlo?"}</h2>
+          <p>{en ? `Tell Leo which parts you want. He confirms components and price before starting. ${US_NOTE}` : "Cuéntale a Leo qué piezas quieres. Te confirma componentes y precio antes de empezar."}</p>
           <a href={whatsappLink(page.waMessage)} target="_blank" rel="noreferrer" className="btn btn--solid btn--large">
-            <WhatsApp /> Hablar con Leo
+            <WhatsApp /> {t("Hablar con Leo")}
           </a>
           <p className="style-others">
-            También armamos:{" "}
+            {en ? "We also build:" : "También armamos:"}{" "}
             {others.map((id, i) => (
               <span key={id}>
                 {i > 0 && " · "}
-                <a href={`/${STYLE_PAGES[id].slug}`}>
-                  {STYLE_PAGES[id].short} <ArrowUpRight />
+                <a href={pathIn(lang, `/${STYLE_PAGES[id].slug}`)}>
+                  {pageIn(id).short} <ArrowUpRight />
                 </a>
               </span>
             ))}
           </p>
         </section>
       </main>
-      <SiteFooter home="/" />
+      <SiteFooter home={home} lang={lang} />
     </StoreProvider>
+    </LangProvider>
   );
 }

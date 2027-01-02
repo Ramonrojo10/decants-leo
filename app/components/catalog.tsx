@@ -4,11 +4,14 @@
 
 import { useRef, useState } from "react";
 import { categoriesOf, coverOf, isInStock, type Product } from "../data/products";
-import { PRICE_AROUND, PRICE_NOTE, whatsappLink } from "../lib/site";
+import { PRICE_AROUND, PRICE_NOTE, US_NOTE, whatsappLink } from "../lib/site";
 import { Check, Heart, Plus, WhatsApp } from "./icons";
+import { useLang, useT } from "./lang";
 import { useStore } from "./store";
 
 export function Catalog({ products: all }: { products: Product[] }) {
+  const t = useT();
+  const lang = useLang();
   const products = all.filter(isInStock);
   const filters = ["Todo", ...categoriesOf(products)];
   const [filter, setFilter] = useState("Todo");
@@ -30,20 +33,21 @@ export function Catalog({ products: all }: { products: Product[] }) {
   return (
     <section className="stock" id="stock">
       <div className="stock-head">
-        <h2>Stock seleccionado</h2>
+        <h2>{t("Stock seleccionado")}</h2>
         <div className="text-lines">
-          <p>Lo que está listo para entregarse en Tijuana.</p>
+          <p>{t("Lo que está listo para entregarse en Tijuana.")}</p>
+          {lang === "en" && <p>{US_NOTE}</p>}
           <p className="price-line">
-            <b>{PRICE_AROUND}</b>
-            <span>{PRICE_NOTE}</span>
+            <b>{t(PRICE_AROUND)}</b>
+            <span>{t(PRICE_NOTE)}</span>
           </p>
-          <p>Te confirmamos precio, componentes y disponibilidad por mensaje antes de comprar.</p>
+          <p>{t("Te confirmamos precio, componentes y disponibilidad por mensaje antes de comprar.")}</p>
         </div>
       </div>
 
       <div className="stock-bar" ref={barRef}>
         {filters.length > 2 && (
-          <div className="filters" role="group" aria-label="Filtrar por categoría">
+          <div className="filters" role="group" aria-label={t("Filtrar por categoría")}>
             {filters.map((item) => (
               <button
                 key={item}
@@ -51,12 +55,12 @@ export function Catalog({ products: all }: { products: Product[] }) {
                 aria-pressed={filter === item}
                 onClick={() => pick(item)}
               >
-                {item}
+                {t(item)}
               </button>
             ))}
           </div>
         )}
-        <span className="stock-count">{visible.length} {visible.length === 1 ? "pieza" : "piezas"}</span>
+        <span className="stock-count">{visible.length} {t(visible.length === 1 ? "pieza" : "piezas")}</span>
       </div>
 
       <ul className="grid">
@@ -66,27 +70,27 @@ export function Catalog({ products: all }: { products: Product[] }) {
           const added = inquiry.includes(product.id);
           return (
             <li key={product.id} className="card">
-              <button className="card-media" onClick={() => openDetail(product)} aria-label={`Ver ${product.name}`}>
+              <button className="card-media" onClick={() => openDetail(product)} aria-label={t("Ver {name}", { name: t(product.name) })}>
                 <img
                   src={cover.src}
-                  alt={product.name}
+                  alt={t(product.name)}
                   width={800}
                   height={1000}
                   loading="lazy"
                   style={{ objectPosition: cover.position }}
                   className={cover.kind === "studio" ? "is-studio" : ""}
                 />
-                <span className="card-view">Ver pieza</span>
+                <span className="card-view">{t("Ver pieza")}</span>
               </button>
               <div className="card-body">
                 <div>
-                  <h3>{product.name}</h3>
-                  <p className={`status ${product.immediate ? "status--live" : ""}`}>{product.label}</p>
+                  <h3>{t(product.name)}</h3>
+                  <p className={`status ${product.immediate ? "status--live" : ""}`}>{t(product.label)}</p>
                   {(product.price || (product.status && product.status !== "disponible")) && (
                     <p className="card-meta">
                       {product.price && <span className="card-price">{product.price}</span>}
                       {product.status && product.status !== "disponible" && (
-                        <span className={`badge badge--${product.status}`}>{product.status === "apartado" ? "Apartado" : "Vendido"}</span>
+                        <span className={`badge badge--${product.status}`}>{t(product.status === "apartado" ? "Apartado" : "Vendido")}</span>
                       )}
                     </p>
                   )}
@@ -96,7 +100,7 @@ export function Catalog({ products: all }: { products: Product[] }) {
                     className={`icon-btn ${saved ? "is-on" : ""}`}
                     onClick={() => toggleFavorite(product.id)}
                     aria-pressed={saved}
-                    aria-label={saved ? `Quitar ${product.name} de favoritos` : `Guardar ${product.name}`}
+                    aria-label={t(saved ? "Quitar {name} de favoritos" : "Guardar {name}", { name: t(product.name) })}
                   >
                     <Heart filled={saved} />
                   </button>
@@ -104,7 +108,7 @@ export function Catalog({ products: all }: { products: Product[] }) {
                     className={`icon-btn ${added ? "is-on" : ""}`}
                     onClick={() => toggleInquiry(product.id)}
                     aria-pressed={added}
-                    aria-label={added ? `Quitar ${product.name} de mi selección` : `Agregar ${product.name} a mi selección`}
+                    aria-label={t(added ? "Quitar {name} de mi selección" : "Agregar {name} a mi selección", { name: t(product.name) })}
                   >
                     {added ? <Check /> : <Plus />}
                   </button>
@@ -122,6 +126,7 @@ const MADE_FIRST = 6;
 
 /** Relojes ya vendidos o que no están en mano: se pueden volver a pedir. */
 export function MadeWatches({ products }: { products: Product[] }) {
+  const t = useT();
   const { openDetail } = useStore();
   const [all, setAll] = useState(false);
   const made = products.filter((product) => !isInStock(product));
@@ -130,10 +135,9 @@ export function MadeWatches({ products }: { products: Product[] }) {
   return (
     <section className="stock made" id="hechos">
       <div className="stock-head">
-        <h2>Relojes que hemos hecho</h2>
+        <h2>{t("Relojes que hemos hecho")}</h2>
         <p>
-          Modelos que ya pasaron por nuestras manos. Si te gusta uno, te confirmamos si podemos
-          hacerte otro igual o parecido.
+          {t("Modelos que ya pasaron por nuestras manos. Si te gusta uno, te confirmamos si podemos hacerte otro igual o parecido.")}
         </p>
       </div>
       <ul className="grid">
@@ -141,28 +145,28 @@ export function MadeWatches({ products }: { products: Product[] }) {
           const cover = coverOf(product);
           return (
             <li key={product.id} className="card">
-              <button className="card-media" onClick={() => openDetail(product)} aria-label={`Ver ${product.name}`}>
+              <button className="card-media" onClick={() => openDetail(product)} aria-label={t("Ver {name}", { name: t(product.name) })}>
                 <img
                   src={cover.src}
-                  alt={product.name}
+                  alt={t(product.name)}
                   width={800}
                   height={1000}
                   loading="lazy"
                   style={{ objectPosition: cover.position }}
                   className={cover.kind === "studio" ? "is-studio" : ""}
                 />
-                <span className="card-view">Ver pieza</span>
+                <span className="card-view">{t("Ver pieza")}</span>
               </button>
               <div className="made-body">
-                <h3>{product.name}</h3>
-                <p className="status">{product.label}</p>
+                <h3>{t(product.name)}</h3>
+                <p className="status">{t(product.label)}</p>
                 <a
                   className="btn btn--line"
-                  href={whatsappLink(`Hola Decants Leo. Vi el ${product.name} en su página y quiero uno así. ¿Me confirman disponibilidad y precio?`)}
+                  href={whatsappLink(t("Hola Decants Leo. Vi el {name} en su página y quiero uno así. ¿Me confirman disponibilidad y precio?", { name: t(product.name) }))}
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <WhatsApp /> Quiero uno así
+                  <WhatsApp /> {t("Quiero uno así")}
                 </a>
               </div>
             </li>
@@ -171,7 +175,7 @@ export function MadeWatches({ products }: { products: Product[] }) {
       </ul>
       {!all && made.length > MADE_FIRST && (
         <button className="btn btn--quiet made-more" onClick={() => setAll(true)}>
-          Ver todos ({made.length})
+          {t("Ver todos ({n})", { n: made.length })}
         </button>
       )}
     </section>

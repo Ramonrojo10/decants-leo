@@ -4,6 +4,7 @@
 
 import { decodeBuild, layersOf, optionOf, type Build } from "../data/builder";
 import { WhatsApp } from "./icons";
+import { useT } from "./lang";
 
 export function SavedBuilds({
   codes,
@@ -26,31 +27,34 @@ export function SavedBuilds({
   onRemove: (code: string) => void;
   onUndo: () => void;
 }) {
+  const t = useT();
   return (
     <section className="saved" id="guardados" aria-labelledby="saved-title">
       <h3 id="saved-title">
-        Mis relojes {codes.length > 0 && <span>{codes.length}</span>}
+        {t("Mis relojes")} {codes.length > 0 && <span>{codes.length}</span>}
       </h3>
       <p>
-        {codes.length || !loaded
-          ? "Se quedan en este navegador para cuando regreses."
-          : "Todavía no guardas ninguno. Arma tu reloj y, en el Resumen, toca «Guardar reloj»."}
+        {t(
+          codes.length || !loaded
+            ? "Se quedan en este navegador para cuando regreses."
+            : "Todavía no guardas ninguno. Arma tu reloj y, en el Resumen, toca «Guardar reloj».",
+        )}
       </p>
       {removed && (
         <p className="saved-undo" role="status">
-          Reloj quitado. <button onClick={onUndo}>Deshacer</button>
+          {t("Reloj quitado.")} <button onClick={onUndo}>{t("Deshacer")}</button>
         </p>
       )}
       {codes.length > 0 && <ul>
         {codes.map((code) => {
           const build = decodeBuild(code);
           if (!build) return null;
-          const name = nameOf(build).replace(/^Clase /, "");
-          const dial = optionOf(build.cls, "dial", build.parts.dial!).name;
-          const box = optionOf(build.cls, "case", build.parts.case!).name;
+          const name = nameOf(build).replace(/^Clase | build$/, "");
+          const dial = t(optionOf(build.cls, "dial", build.parts.dial!).name);
+          const box = t(optionOf(build.cls, "case", build.parts.case!).name);
           return (
             <li key={code} className={code === current ? "is-current" : ""}>
-              <button className="saved-open" onClick={() => onOpen(build)} aria-label={`Abrir ${name}, ${dial}, ${box}`}>
+              <button className="saved-open" onClick={() => onOpen(build)} aria-label={t("Abrir {name}", { name: `${name}, ${dial}, ${box}` })}>
                 <span className="saved-watch">
                   {layersOf(build).map(({ src }, i) => (
                     <img key={i} src={src} alt="" loading="lazy" decoding="async" />
@@ -64,11 +68,11 @@ export function SavedBuilds({
                 </span>
               </button>
               <div className="saved-actions">
-                <a href={sendLinkOf(build)} target="_blank" rel="noreferrer" aria-label={`Enviar a Leo: ${name}, ${dial}`}>
-                  <WhatsApp /> Enviar
+                <a href={sendLinkOf(build)} target="_blank" rel="noreferrer" aria-label={`${t("Enviar a Leo")}: ${name}, ${dial}`}>
+                  <WhatsApp /> {t("Enviar")}
                 </a>
-                <button onClick={() => onRemove(code)} aria-label={`Quitar ${name}, ${dial}`}>
-                  Quitar
+                <button onClick={() => onRemove(code)} aria-label={t("Quitar {name}", { name: `${name}, ${dial}` })}>
+                  {t("Quitar")}
                 </button>
               </div>
             </li>

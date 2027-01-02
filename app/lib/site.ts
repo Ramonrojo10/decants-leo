@@ -16,6 +16,9 @@ export const PRICE_AROUND = "Rondan los $4,000 pesos";
 export const PRICE_NOTE = "(el precio puede variar dependiendo del modelo)";
 export const DEPOSIT_NOTE = "Con el 50% de anticipo comenzamos el proceso.";
 
+/** Solo en la versión en inglés, mientras no exista la compra en línea para Estados Unidos. */
+export const US_NOTE = "U.S. shipping and online checkout are coming soon. For now, message Leo on WhatsApp.";
+
 export function whatsappLink(message: string) {
   const base = WHATSAPP_NUMBER ? `https://wa.me/${WHATSAPP_NUMBER}` : "https://wa.me/";
   return `${base}?text=${encodeURIComponent(message)}`;

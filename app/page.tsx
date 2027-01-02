@@ -1,128 +1,20 @@
-/* eslint-disable @next/next/no-img-element */
-
-import { ScrollVideo } from "./components/scroll-video";
-import { Catalog, MadeWatches } from "./components/catalog";
-import { WatchBuilder } from "./components/watch-builder";
-import { Header } from "./components/header";
-import { ArrowUpRight, Instagram, WhatsApp } from "./components/icons";
-import { SiteFooter } from "./components/site-footer";
-import { StoreProvider } from "./components/store";
-import { VisitTracker } from "./components/visit-tracker";
 import type { Metadata } from "next";
+import { HomePage } from "./components/home-page";
 import { metadata as baseMetadata } from "./layout";
-import { sharedBuildMeta, withSharedBuild } from "./lib/share-meta";
-import { readPublicCatalog } from "./lib/catalog-store";
-import { startAutoUpdate } from "./lib/auto-update";
-import { GENERAL_MESSAGE, INSTAGRAM_URL, LAST_DELIVERY_URL, whatsappLink } from "./lib/site";
+import { languagesOf } from "./lib/i18n";
+import { withSharedBuild } from "./lib/share-meta";
 
 // El catálogo se lee en cada visita (lo edita Leo desde su conector), no se congela en el build.
 export const dynamic = "force-dynamic";
 
-const modSteps = [
-  {
-    title: "Eliges la silueta",
-    text: "Parte de una pieza del stock o de una referencia que te guste: caja, bisel y brazalete.",
-  },
-  {
-    title: "Definimos los componentes",
-    text: "Esfera, manecillas y cristal. Te confirmamos cada componente antes de armar.",
-  },
-  {
-    title: "Se arma y se entrega",
-    text: "Montado sobre movimiento japonés automático y entregado en mano en Tijuana.",
-  },
-];
-
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ arma?: string | string[] }> }): Promise<Metadata> {
-  const arma = (await searchParams).arma;
-  if (!sharedBuildMeta(arma)) return {};
   const { openGraph, twitter } = withSharedBuild(
     { openGraph: baseMetadata.openGraph!, twitter: baseMetadata.twitter! },
-    arma,
+    (await searchParams).arma,
   );
-  return { openGraph, twitter };
+  return { alternates: { canonical: "/", languages: languagesOf("") }, openGraph, twitter };
 }
 
-export default async function Home() {
-  startAutoUpdate();
-  const products = await readPublicCatalog();
-  return (
-    <StoreProvider products={products}>
-      <VisitTracker />
-      <Header />
-      <main>
-        <ScrollVideo />
-
-        <Catalog products={products} />
-
-        <MadeWatches products={products} />
-
-        <WatchBuilder />
-
-        <p className="style-links">
-          Páginas por estilo: <a href="/gmt">Mod GMT / Submariner</a> · <a href="/datejust">Estilo Datejust / Oyster</a> ·{" "}
-          <a href="/nautilus">Estilo Nautilus</a> ·{" "}
-          <a href="/santos">Estilo Santos</a> · <a href="/daytona">Estilo Daytona</a> ·{" "}
-          <a href="/day-date">Estilo Day-Date</a>
-        </p>
-
-        <section className="mods" id="mods">
-          <div className="mods-figure">
-            <img src="/products/coleccion-seiko-mods-decants-leo.jpg" alt="Colección de Mods de Decants Leo en estuche sobre mesa de billar, foto real" loading="lazy" />
-          </div>
-          <div className="mods-text">
-            <h2>Mods:<br /><em>una base confiable, una estética tuya.</em></h2>
-            <p>
-              Un Mod reúne componentes seleccionados alrededor de un movimiento japonés. Es una
-              pieza personalizada para quien quiere una silueta distinta sin perder lo mecánico.
-            </p>
-            <ol className="steps">
-              {modSteps.map((step) => (
-                <li key={step.title}>
-                  <h3>{step.title}</h3>
-                  <p>{step.text}</p>
-                </li>
-              ))}
-            </ol>
-            <a href="#arma" className="btn btn--solid">
-              Arma el tuyo <ArrowUpRight />
-            </a>
-            <p className="fine-print">
-              Los Mods son piezas personalizadas independientes. No son relojes originales de las
-              marcas cuyos diseños sirven de inspiración, ni hay afiliación con ellas.
-            </p>
-          </div>
-        </section>
-
-        <section className="community">
-          <img src="/brand/leon-decants-leo.jpg" alt="León dorado, símbolo de Decants Leo" loading="lazy" />
-          <div>
-            <h2>Cada entrega, en historias.</h2>
-            <p>
-              El stock se publica primero en Instagram. Desde ahí hasta la entrega hablas
-              directamente con Leo: preguntas, comparas y confirmas cada detalle.
-            </p>
-            <div className="community-actions">
-              <a href={LAST_DELIVERY_URL} target="_blank" rel="noreferrer" className="btn btn--solid">
-                Ver última entrega <ArrowUpRight />
-              </a>
-              <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" className="btn btn--line">
-                <Instagram /> @decants.leo
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <section className="closing" id="contacto">
-          <h2>¿Cuál va contigo?</h2>
-          <p>Cuéntanos qué buscas. Te mandamos opciones, stock y detalles reales.</p>
-          <a href={whatsappLink(GENERAL_MESSAGE)} target="_blank" rel="noreferrer" className="btn btn--solid btn--large">
-            <WhatsApp /> Hablar con Leo
-          </a>
-        </section>
-      </main>
-
-      <SiteFooter />
-    </StoreProvider>
-  );
+export default function Page() {
+  return <HomePage lang="es" />;
 }

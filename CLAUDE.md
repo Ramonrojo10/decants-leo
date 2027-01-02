@@ -21,5 +21,5 @@ Productos, precios y fotos se manejan con el conector del catálogo (aparte). Vi
 ## Reglas
 - Nunca subas secretos ni pongas llaves en el código. No toques `app/lib/leo-key.ts` salvo que te lo pidan.
 - Los archivos (imágenes, videos, frames) van en `public/`; los videos y frames grandes ya están ahí.
-- Textos del sitio en español.
+- El sitio está en español (`/`) y en inglés (`/en`). Escribe los textos en español en el código y agrega su traducción en `app/lib/i18n.ts` (o en `app/components/style-landing-en.ts`).
 - Si en /api/version el estado es `failed`, corrige el error, corre `npm test` y vuelve a subir; el siguiente commit se intenta solo.

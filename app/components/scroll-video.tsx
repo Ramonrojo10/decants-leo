@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { GENERAL_MESSAGE, whatsappLink } from "../lib/site";
 import { ArrowDown, WhatsApp } from "./icons";
+import { useT } from "./lang";
 
 /**
  * Video de portada controlado por el scroll.
@@ -22,6 +23,7 @@ const frameSrc = (set: FrameSet, index: number) => `/hero/${set.dir}/${String(in
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
 export function ScrollVideo() {
+  const t = useT();
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [phase, setPhase] = useState<"intro" | "play" | "done">("intro");
@@ -204,23 +206,23 @@ export function ScrollVideo() {
 
         <div className="hero-copy hero-copy--intro">
           <p className="place">Mods · Tijuana, Baja California</p>
-          <h1>El tiempo,<br />a tu manera.</h1>
-          <p className="lede">Mods y relojes seleccionados, con carácter.</p>
+          <h1>{t("El tiempo,")}<br />{t("a tu manera.")}</h1>
+          <p className="lede">{t("Mods y relojes seleccionados, con carácter.")}</p>
           <div className="cta-row">
-            <a href="#stock" className="btn btn--solid">Ver stock</a>
-            <a href={whatsappLink(GENERAL_MESSAGE)} target="_blank" rel="noreferrer" className="btn btn--line">
-              <WhatsApp /> Escríbenos
+            <a href="#stock" className="btn btn--solid">{t("Ver stock")}</a>
+            <a href={whatsappLink(t(GENERAL_MESSAGE))} target="_blank" rel="noreferrer" className="btn btn--line">
+              <WhatsApp /> {t("Escríbenos")}
             </a>
           </div>
-          <p className="scroll-hint"><ArrowDown size={16} /> Desliza</p>
+          <p className="scroll-hint"><ArrowDown size={16} /> {t("Desliza")}</p>
         </div>
 
         <div className="hero-copy hero-copy--done">
-          <h2>Tu próximo reloj<br /><em>no pasa desapercibido.</em></h2>
+          <h2>{t("Tu próximo reloj")}<br /><em>{t("no pasa desapercibido.")}</em></h2>
           <div className="cta-row">
-            <a href="#stock" className="btn btn--solid">Ver stock</a>
-            <a href={whatsappLink(GENERAL_MESSAGE)} target="_blank" rel="noreferrer" className="btn btn--line">
-              <WhatsApp /> Escríbenos
+            <a href="#stock" className="btn btn--solid">{t("Ver stock")}</a>
+            <a href={whatsappLink(t(GENERAL_MESSAGE))} target="_blank" rel="noreferrer" className="btn btn--line">
+              <WhatsApp /> {t("Escríbenos")}
             </a>
           </div>
         </div>

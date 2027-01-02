@@ -10,7 +10,8 @@ import { dataDir, randomHex, sha256Hex } from "./catalog-store";
 
 export const EVENTS = ["pagina", "producto", "whatsapp", "armador", "armador_resumen", "armador_enviado"] as const;
 export type VisitEvent = (typeof EVENTS)[number];
-export const PAGES = ["/", "/gmt", "/datejust", "/nautilus", "/santos", "/daytona", "/day-date"];
+const ROUTES = ["/gmt", "/datejust", "/nautilus", "/santos", "/daytona", "/day-date"];
+export const PAGES = ["/", ...ROUTES, "/en", ...ROUTES.map((route) => `/en${route}`)];
 export const SOURCES = ["instagram", "tiktok", "facebook", "whatsapp", "google", "otra página", "directo"] as const;
 export type VisitSource = (typeof SOURCES)[number];
 

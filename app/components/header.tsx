@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Bag, Close, Menu } from "./icons";
 import { readLocal, SAVED_EVENT, SAVED_KEY } from "../lib/saved-builds";
+import { LangSwitch, useLang, useT } from "./lang";
 import { useStore } from "./store";
 
 const links = [
@@ -26,6 +27,8 @@ export function Wordmark({ className = "" }: { className?: string }) {
 }
 
 export function Header({ home = "" }: { home?: string }) {
+  const t = useT();
+  const lang = useLang();
   const { inquiry, openDrawer } = useStore();
   const [menuOpen, setMenuOpen] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
@@ -79,33 +82,34 @@ export function Header({ home = "" }: { home?: string }) {
   return (
     <header className={`site-header ${solid || menuOpen ? "is-solid" : ""}`}>
       <audio ref={audioRef} src="/audio/deep-techno-ambience.mp3" loop preload="none" />
-      <a href={home ? "/" : "#inicio"} className="brand-link" aria-label="Decants Leo, inicio">
+      <a href={home ? (lang === "en" ? "/en" : "/") : "#inicio"} className="brand-link" aria-label={t("Decants Leo, inicio")}>
         <Wordmark />
       </a>
 
-      <nav className={`nav ${menuOpen ? "is-open" : ""}`} aria-label="Principal">
+      <nav className={`nav ${menuOpen ? "is-open" : ""}`} aria-label={t("Principal")}>
         {links.map((link) => (
           <a key={link.href} href={home && !LOCAL.has(link.href) ? `${home}${link.href}` : link.href} onClick={() => setMenuOpen(false)}>
-            {link.label}
+            {t(link.label)}
             {link.href === "#guardados" && savedCount > 0 && <span className="nav-count">{savedCount}</span>}
           </a>
         ))}
       </nav>
 
       <div className="header-tools">
+        <LangSwitch />
         <button
           className={`tool sound ${musicOn ? "is-on" : ""}`}
           onClick={() => setMusicOn((value) => !value)}
           aria-pressed={musicOn}
-          aria-label={musicOn ? "Pausar música" : "Reproducir música"}
+          aria-label={t(musicOn ? "Pausar música" : "Reproducir música")}
         >
           <span className="sound-bars" aria-hidden="true"><i /><i /><i /><i /></span>
-          <span className="sound-label">{musicOn ? "Música" : "Sonido"}</span>
+          <span className="sound-label">{t(musicOn ? "Música" : "Sonido")}</span>
         </button>
         <button
           className="tool"
           onClick={openDrawer}
-          aria-label={`Abrir mi selección, ${inquiry.length} piezas`}
+          aria-label={t("Abrir mi selección, {n} piezas", { n: inquiry.length })}
         >
           <Bag />
           {inquiry.length > 0 && <span className="tool-count">{inquiry.length}</span>}
@@ -113,7 +117,7 @@ export function Header({ home = "" }: { home?: string }) {
         <button
           className="tool menu-toggle"
           onClick={() => setMenuOpen((value) => !value)}
-          aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+          aria-label={t(menuOpen ? "Cerrar menú" : "Abrir menú")}
           aria-expanded={menuOpen}
         >
           {menuOpen ? <Close /> : <Menu />}

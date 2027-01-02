@@ -2135,3 +2135,54 @@ a {
   font-variant-numeric: tabular-nums;
   vertical-align: middle;
 }
+
+/* ── Idiomas ───────────────────────────────────────────────────── */
+
+.lang-root {
+  display: contents;
+}
+
+.lang-switch {
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.lang-switch:hover {
+  color: var(--paper);
+}
+
+.lang-hint {
+  position: fixed;
+  z-index: 39;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  max-width: calc(100vw - 32px);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(18, 18, 18, 0.94);
+  color: var(--paper);
+  font-size: 14px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.lang-hint button {
+  min-height: 44px;
+  padding: 0 8px 0 18px;
+}
+.lang-hint .lang-hint-close {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  padding: 0 8px 0 0;
+}
+
+@media (max-width: 480px) {
+  .header-tools {
+    gap: 0;
+  }
+  .header-tools .tool {
+    padding: 0 8px;
+  }
+}
