@@ -37,10 +37,12 @@ export function Catalog({ products: all }: { products: Product[] }) {
         <div className="text-lines">
           <p>{t("Lo que está listo para entregarse en Tijuana.")}</p>
           {lang === "en" && <p>{US_NOTE}</p>}
-          <p className="price-line">
-            <b>{t(PRICE_AROUND)}</b>
-            <span>{t(PRICE_NOTE)}</span>
-          </p>
+          {lang === "es" && (
+            <p className="price-line">
+              <b>{t(PRICE_AROUND)}</b>
+              <span>{t(PRICE_NOTE)}</span>
+            </p>
+          )}
           <p>{t("Te confirmamos precio, componentes y disponibilidad por mensaje antes de comprar.")}</p>
         </div>
       </div>
@@ -86,9 +88,9 @@ export function Catalog({ products: all }: { products: Product[] }) {
                 <div>
                   <h3>{t(product.name)}</h3>
                   <p className={`status ${product.immediate ? "status--live" : ""}`}>{t(product.label)}</p>
-                  {(product.price || (product.status && product.status !== "disponible")) && (
+                  {((lang === "es" && product.price) || (product.status && product.status !== "disponible")) && (
                     <p className="card-meta">
-                      {product.price && <span className="card-price">{product.price}</span>}
+                      {lang === "es" && product.price && <span className="card-price">{product.price}</span>}
                       {product.status && product.status !== "disponible" && (
                         <span className={`badge badge--${product.status}`}>{t(product.status === "apartado" ? "Apartado" : "Vendido")}</span>
                       )}

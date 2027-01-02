@@ -414,6 +414,7 @@ test("Inglés: portada y estilos en /en, sin textos en español y con enlaces en
     const words = body.match(/[^<>"]*\b(?:Acero|Esfera|Correa|Caja|Extensible|Bisel|combinaciones|Enviar|Siguiente|entrega|Hola|quiero|reloj|relojes|pesos mexicanos|Movimiento|Precio|Resumen)\b[^<>"]*/g) ?? [];
     assert.deepEqual(words, [], `español en /en${path}`);
     assert.match(html, /coming soon/);
+    assert.doesNotMatch(body, /\$\s?\d|\d\s?(?:pesos|MXN|USD)|50% deposit|price-line|card-price/, `precio en /en${path}`);
   }
   const es = await (await render("/gmt")).text();
   assert.match(es, /hrefLang="en"/i);

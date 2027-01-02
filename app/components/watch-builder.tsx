@@ -336,11 +336,13 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
         <div className="text-lines">
           <p>{t("Elige cada pieza y mira cómo queda.")}</p>
           <p>{t("Leo lo arma a mano y te confirma componentes y precio antes de empezar.")}</p>
-          <p className="price-line">
-            <b>{t(PRICE_AROUND)}</b>
-            <span>{t(PRICE_NOTE)}</span>
-          </p>
-          <p>{t(DEPOSIT_NOTE)}</p>
+          {lang === "es" && (
+            <p className="price-line">
+              <b>{t(PRICE_AROUND)}</b>
+              <span>{t(PRICE_NOTE)}</span>
+            </p>
+          )}
+          {lang === "es" && <p>{t(DEPOSIT_NOTE)}</p>}
         </div>
         <p className="builder-proto">{t(noteOf(build.cls))}</p>
       </div>
@@ -511,10 +513,12 @@ export function WatchBuilder({ initialClass = "gmt" }: { initialClass?: ClassId 
                   <dt>{t("Movimiento")}</dt>
                   <dd>{t(movement.spec)}</dd>
                 </div>
-                <div>
-                  <dt>{t("Precio")}</dt>
-                  <dd>{t("Se confirma con Leo")}</dd>
-                </div>
+                {lang === "es" && (
+                  <div>
+                    <dt>{t("Precio")}</dt>
+                    <dd>{t("Se confirma con Leo")}</dd>
+                  </div>
+                )}
               </dl>
 
               <div className="builder-render" ref={renderRef}>

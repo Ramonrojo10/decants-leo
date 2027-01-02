@@ -14,7 +14,7 @@ import { coverOf, galleryOf, type Product } from "../data/products";
 import { GENERAL_MESSAGE, PRICE_AROUND, PRICE_NOTE, whatsappLink } from "../lib/site";
 import { track } from "../lib/track";
 import { ArrowUpRight, Close, WhatsApp } from "./icons";
-import { useT } from "./lang";
+import { useLang, useT } from "./lang";
 
 type StoreState = {
   favorites: string[];
@@ -104,6 +104,7 @@ function usePersistentList(key: string) {
 
 export function StoreProvider({ children, products = [] }: { children: React.ReactNode; products?: Product[] }) {
   const t = useT();
+  const lang = useLang(); // en inglés no se muestran precios (lo pidió Leo)
   const [favorites, toggleFavorite] = usePersistentList("dl-favorites");
   const [inquiry, toggleInquiry] = usePersistentList("dl-inquiry");
   const [detail, setDetail] = useState<Product | null>(null);
@@ -186,7 +187,7 @@ export function StoreProvider({ children, products = [] }: { children: React.Rea
               {detail.description && <p className="sheet-note">{t(detail.description)}</p>}
               <dl className="spec-table">
                 {detail.reference && <div><dt>{t("Referencia")}</dt><dd>{t(detail.reference)}</dd></div>}
-                <div><dt>{t("Precio")}</dt><dd>{detail.price || <>{t(PRICE_AROUND)}<br /><small>{t(PRICE_NOTE)}</small></>}</dd></div>
+                {lang === "es" && <div><dt>{t("Precio")}</dt><dd>{detail.price || <>{t(PRICE_AROUND)}<br /><small>{t(PRICE_NOTE)}</small></>}</dd></div>}
                 <div><dt>{t("Entrega")}</dt><dd>{t("Se confirma al solicitar")}</dd></div>
               </dl>
               <div className="sheet-actions">

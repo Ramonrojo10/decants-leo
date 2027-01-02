@@ -48,6 +48,6 @@ export const faqsEn = (cls: ClassId, combos: string) => [
   { q: "What movement does it use?", a: MOVEMENT[cls] },
   { q: "Can I combine any parts?", a: `Yes. ${COMBINE[cls]} There are ${combos} possible combinations.` },
   { q: "How do I order mine?", a: "Build your watch on this page and send your selection on WhatsApp. Leo confirms components and price before he starts building." },
-  { q: "How much does it cost?", a: "Around $4,000 Mexican pesos (MXN); the price may vary by model. We start the build with a 50% deposit." },
+  { q: "How do I get a quote?", a: "Send your build on WhatsApp and Leo will reply with a quote for that exact configuration." },
   { q: "Do you ship to the United States?", a: `Not yet. ${US_NOTE} Delivery is in person in Tijuana.` },
 ];
